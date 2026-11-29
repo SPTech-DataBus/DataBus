@@ -608,13 +608,14 @@ button:hover {
 
 .kpis {
     display: grid;
-    grid-template-columns: repeat(4, 1fr); /* 4 KPIs lado a lado */
+    grid-template-columns: repeat(3, 1fr); /* 3 KPIs lado a lado */
     gap: 20px;
     margin-top: 30px;
 }
 
 .kpi {
     padding: 25px;
+    border: 1px solid;
     border-radius: 12px;
 }
 
@@ -625,6 +626,7 @@ button:hover {
 }
 
 .kpi-titulo h4 {
+    flex: 1; /* ocupa o espaço do meio e empurra o (i) para a direita */
     color: #163B57;
     font-size: 15px;
 }
@@ -636,13 +638,20 @@ button:hover {
     width: 44px;
     height: 44px;
     min-width: 44px;
-    border-radius: 50%; /* deixa o ícone redondo */
-    font-size: 20px;
+    border-radius: 10px; /* quadrado com cantos arredondados, como no protótipo */
 }
 
 .kpi-icone svg {
     width: 24px;
     height: 24px;
+}
+
+/* ícone (i) e o balão com a explicação da KPI */
+.kpi-info {
+    position: relative;
+    display: flex;
+    color: #6F7780;
+    cursor: help;
 }
 
 .kpi-info svg {
@@ -652,12 +661,40 @@ button:hover {
 
 .kpi-tooltip {
     display: none; /* só aparece ao passar o mouse no (i) */
+    position: absolute;
+    top: 26px;
+    right: 0;
+    z-index: 10;
+    width: 280px;
+    padding: 12px;
+    border-radius: 8px;
+    background-color: #163B57;
+    color: #FFF;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.5;
 }
 
-.kpi h2 {
+.kpi-info:hover .kpi-tooltip {
+    display: block;
+}
+
+/* número grande e o texto ao lado dele */
+.kpi-valor {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.kpi-valor h2 {
     color: #163B57;
-    font-size: 36px;
-    margin: 20px 0;
+    font-size: 40px;
+    margin: 18px 0;
+}
+
+.kpi-valor span {
+    color: #6F7780;
+    font-size: 14px;
 }
 
 .kpi p {
@@ -666,39 +703,72 @@ button:hover {
     line-height: 1.5;
 }
 
+.kpi p.kpi-detalhe {
+    margin-bottom: 8px;
+    font-weight: 700;
+}
+
+.kpi p.kpi-rodape {
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid #DED6F7;
+    color: #6F7780;
+    font-size: 12px;
+}
+
+/* selo do comparativo com o período anterior. O JS coloca a classe de cor */
+.kpi-comparativo {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background-color: #DCE8F8; /* azul: só informa, sem ser bom ou ruim */
+    color: #1F5FA8;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.kpi-comparativo:empty {
+    display: none; /* esconde o selo enquanto não tem texto */
+}
+
+.comparativo-bom {
+    background-color: #E3F4E8;
+    color: #1E7B3A;
+}
+
+.comparativo-ruim {
+    background-color: #FDE8E6;
+    color: #C0392B;
+}
+
+/* cores de cada card */
 .kpi-amarela {
-    background-color: #FFF1D6;
+    background-color: #FFF6E5;
+    border-color: #F6DDA9;
 }
 
 .icone-amarelo {
-    background-color: #FCA814;
+    background-color: #FCE3A6;
+    color: #B7791F;
 }
 
-.kpi-verde {
-    background-color: #E1F2EF;
+.kpi-azul {
+    background-color: #EAF1FB;
+    border-color: #CFE0F5;
 }
 
-.icone-verde {
-    background-color: #2A9D8F;
-}
-
-.kpi-vermelha {
-    background-color: #FDE8E6;
-}
-
-.icone-vermelho {
-    background-color: #C0392B;
+.icone-azul {
+    background-color: #D6E6FA;
+    color: #1F6FC5;
 }
 
 .kpi-roxa {
-    background-color: #EFEBFB;
+    background-color: #F3F0FD;
+    border-color: #DED6F7;
 }
 
 .icone-roxo {
-    background-color: #5B3FD6;
-}
-
-.kpi h2.texto-roxo {
+    background-color: #E2DAFB;
     color: #5B3FD6;
 }
 
