@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Estilo do cabeçalho: é o mesmo arquivo que as outras páginas do site usam -->
+  <link rel="stylesheet" href="./css/header.css">
+  <link rel="stylesheet" href="./css/calculadora.css">
+  <title>Simulador Financeiro - DataBus</title>
+  <link rel="icon" type="image/png" href="imgs/Símbolo.png">
+</head>
+
+<body>
+  
+  <header class="navbar"> <!-- barra branca do topo, com o logo num canto e o menu no outro -->
+    <a href="index.html" class="logo"> <!-- deixa a imagem e o nome lado a lado, sem sublinhado -->
+      <img src="imgs/Símbolo.png" alt="Logo DATABUS" width="40" height="40">
+      <p>DATA<span>BUS</span></p>
+    </a>
+
+    <nav class="menu"> <!-- coloca os links um do lado do outro -->
+      <a href="index.html">Início</a>
+      <a href="calculadora.html">Simulador</a>
+      <a href="login.html">Login</a>
+      <a href="cadastro.html">Cadastro</a>
+    </nav>
+  </header>
+
+  <!-- Faixa azul do topo com o nome do simulador e uma frase explicando o que ele faz -->
+  <div class="topo"> <!-- fundo azul escuro com um risco amarelo embaixo -->
+    <div class="topo_conteudo"> <!-- centraliza o texto da faixa -->
+      <span class="topo_etiqueta">SIMULADOR DATABUS</span> <!-- texto pequeno e amarelo em cima do título -->
+      <h1 class="topo_titulo">Descubra o tamanho ideal da frota de cada linha</h1> <!-- título grande e branco -->
+      <p class="topo_subtitulo"> <!-- frase em azul clarinho embaixo do título -->
+        Informe os dados de uma linha e veja se há ônibus sobrando ou faltando,
+        e quanto isso representa no custo do mês.
+      </p>
+    </div>
+  </div>
+
+  <div class="pagina_conteudo"> <!-- centraliza o meio da página com 1200px de largura -->
+
+    <!-- Daqui pra baixo a tela fica dividida em duas colunas. Na esquerda a pessoa
+         digita os dados e na direita aparece o resultado da simulação -->
+    <div class="colunas"> <!-- coloca as duas colunas lado a lado -->
+
+      <div class="coluna_esquerda"> <!-- define a largura da coluna da esquerda -->
+
+        <!-- Aqui ficam os campos que o usuário preenche sobre a linha de ônibus.
+             Cada input tem um id, e é pelo id que o JavaScript pega o que foi digitado -->
+        <!-- O botão "Preencher com exemplo" coloca valores prontos em todos os campos,
+             assim dá pra testar sem precisar inventar os números -->
+        <div class="formulario"> <!-- card branco com a borda azul mais grossa em cima -->
+
+          <div class="formulario_topo"> <!-- título num canto e botão no outro -->
+            <span class="formulario_titulo">Dados da linha</span> <!-- título do card em negrito -->
+            <button class="formulario_botao_exemplo" onclick="preencherExemplo()">Preencher com exemplo</button> <!-- botão pequeno, redondinho e azul claro -->
+          </div>
+
+          <div class="formulario_codigo_da_linha"> <!-- dá um espaço embaixo do campo do código -->
+            <span class="formulario_nome_do_campo">Código da linha (opcional)</span> <!-- nome em negrito em cima do campo -->
+            <input type="text" id="campo_codigo_linha" placeholder="Ex: 175" class="formulario_campo formulario_campo_largo"> <!-- formulario_campo é a caixa onde a pessoa escreve e formulario_campo_largo deixa ela ocupando a linha toda -->
+          </div>
+
+          <!-- Os outros campos ficam de dois em dois em cada linha, assim o formulário não fica tão comprido -->
+          <div class="formulario_dois_campos"> <!-- deixa dois campos lado a lado -->
+            <div class="formulario_bloco_do_campo"> <!-- define a largura de cada campo -->
+              <span class="formulario_nome_do_campo">Passageiros por dia</span>
+              <input type="text" id="campo_passageiros_por_dia" placeholder="Ex: 3120" class="formulario_campo">
+            </div>
+            <div class="formulario_bloco_do_campo">
+              <span class="formulario_nome_do_campo">Ônibus em operação na linha</span>
+              <input type="text" id="campo_onibus_hoje" placeholder="Ex: 10" class="formulario_campo">
+            </div>
+          </div>
+
+          <div class="formulario_dois_campos">
+            <div class="formulario_bloco_do_campo">
+              <span class="formulario_nome_do_campo">Lugares por ônibus</span>
+              <input type="text" id="campo_lugares_por_onibus" placeholder="Ex: 60" class="formulario_campo">
+            </div>
+            <div class="formulario_bloco_do_campo">
+              <span class="formulario_nome_do_campo">Viagens de cada ônibus por dia</span>
+              <input type="text" id="campo_viagens_por_onibus" placeholder="Ex: 10" class="formulario_campo">
+            </div>
+          </div>
+
+          <div class="formulario_dois_campos">
+            <div class="formulario_bloco_do_campo">
+              <span class="formulario_nome_do_campo">Distância de uma viagem (km)</span>
+              <input type="text" id="campo_km_por_viagem" placeholder="Ex: 12" class="formulario_campo">
+            </div>
+            <div class="formulario_bloco_do_campo">
+              <span class="formulario_nome_do_campo">Custo por km rodado (R$)</span>
+              <!-- Esse campo já abre preenchido com 10.93, que é o custo por km que a NTU usa
+                   como referência. Se a empresa souber o custo dela, é só trocar -->
+              <input type="text" id="campo_custo_por_km" value="10.93" class="formulario_campo">
+            </div>
+          </div>
+
+          <!-- Esses valores a pessoa não digita, eles já estão fixos dentro do cálculo.
+               Mostramos aqui só pra deixar claro o que a simulação está considerando -->
+          <div class="formulario_premissas"> <!-- caixa cinza clarinha com borda -->
+            <div class="formulario_premissas_titulo">Premissas da simulação</div> <!-- título pequeno e cinza -->
+
+            <div class="formulario_premissa"> <!-- nome na esquerda e valor na direita -->
+              <span>Meta de ocupação</span>
+              <b>100% (ônibus cheios)</b>
+            </div>
+            <div class="formulario_premissa">
+              <span>Dias de operação no mês</span>
+              <b>30</b>
+            </div>
+            <div class="formulario_premissa">
+              <span>Custo por km sugerido (NTU)</span>
+              <b>R$ 10,93</b>
+            </div>
+          </div>
+
+          <!-- Quando clica aqui roda a função calcular(), que está lá no script no final do arquivo -->
+          <button onclick="calcular()">Calcular simulação</button>
+
+        </div>
+
+        <!-- Card que explica em três passos o que a calculadora faz com os números,
+             pra pessoa entender de onde vem o resultado antes mesmo de calcular -->
+        <div class="como_funciona"> <!-- card branco embaixo do formulário -->
+          <div class="como_funciona_titulo">Como a simulação funciona?</div> <!-- título do card em negrito -->
+
+          <div class="como_funciona_passo"> <!-- coloca a bolinha e o texto lado a lado -->
+            <span class="bolinha_numero">1</span> <!-- bolinha amarela com o número no meio -->
+            <div class="como_funciona_texto"> <!-- texto do passo em cinza -->
+              <b>Mede a ocupação</b><br>
+              Compara os passageiros com os lugares que a frota oferece no dia.
+            </div>
+          </div>
+
+          <div class="como_funciona_passo">
+            <span class="bolinha_numero">2</span>
+            <div class="como_funciona_texto">
+              <b>Calcula a frota ideal</b><br>
+              O menor número de ônibus que leva todos os passageiros,
+              sem passar de 100% de ocupação.
+            </div>
+          </div>
+
+          <div class="como_funciona_passo">
+            <span class="bolinha_numero">3</span>
+            <div class="como_funciona_texto">
+              <b>Compara os custos</b><br>
+              Km rodados × custo por km × 30 dias, hoje e com a frota ideal.
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Coluna do resultado -->
+      <div class="coluna_direita"> <!-- define a largura da coluna da direita -->
+
+        <!-- Área do resultado. Quando a página abre ela mostra o aviso inicial que está aqui embaixo.
+             Depois o JavaScript troca o conteúdo dela com o innerHTML, colocando no lugar
+             o erro, o resumo ou as contas passo a passo -->
+        <div id="area_resultado">
+
+          <div class="aviso_inicial"> <!-- card com borda tracejada e texto centralizado -->
+            <img src="imgs/Símbolo.png" alt="Logo DataBus" width="64" height="64">
+            <div class="aviso_inicial_titulo">Nenhuma simulação ainda</div> <!-- título em negrito -->
+            <div class="aviso_inicial_texto"> <!-- texto explicando o que fazer, em cinza -->
+              Preencha os dados da linha e clique em "Calcular simulação".
+              Se preferir, use o botão "Preencher com exemplo".
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Aviso de que o resultado é só uma estimativa e não substitui os dados reais da operação -->
+    <div class="rodape_aviso"> <!-- caixa azul clarinha com letra pequena -->
+      Os resultados são estimativas de apoio à decisão. O remanejamento deve
+      considerar os dados reais de ocupação coletados pelo DataBus e as condições da operação.
+    </div>
+
+  </div>
+
+</body>
+
+<script>
+
+  let html_resumo = ""
+  let html_contas = ""
+
+  function preencherExemplo() {
+    campo_codigo_linha.value = "175"
+    campo_passageiros_por_dia.value = "3120"
+    campo_onibus_hoje.value = "10"
+    campo_lugares_por_onibus.value = "60"
+    campo_viagens_por_onibus.value = "10"
+    campo_km_por_viagem.value = "12"
+    campo_custo_por_km.value = "10.93"
+  }
+
+  function calcular() {
+    let codigo = campo_codigo_linha.value
+    let passageiros = Number(campo_passageiros_por_dia.value)
+    let onibus = Number(campo_onibus_hoje.value)
+    let lugares = Number(campo_lugares_por_onibus.value)
+    let viagens = Number(campo_viagens_por_onibus.value)
+    let km = Number(campo_km_por_viagem.value)
+    let custo_km = Number(campo_custo_por_km.value)
+
+    // Campo vazio vira 0 e letra vira NaN, então a comparação dá falso e cai no else
+    if (passageiros > 0 && onibus > 0 && lugares > 0 && viagens > 0 && km > 0 && custo_km > 0) {
+
+      // Passageiros que um ônibus cheio leva no dia
+      let capacidade = lugares * viagens
+
+      // Soma um ônibus de cada vez até caber todo mundo
+      let ideal = 1
+      while (ideal * capacidade < passageiros) {
+        ideal = ideal + 1
+      }
+
+      let ocupacao_hoje = (passageiros / (onibus * capacidade) * 100).toFixed(0)
+      let ocupacao_ideal = (passageiros / (ideal * capacidade) * 100).toFixed(0)
+      let custo_dia_hoje = onibus * viagens * km * custo_km
+      let custo_dia_ideal = ideal * viagens * km * custo_km
+      let custo_mes_hoje = custo_dia_hoje * 30
+      let custo_mes_ideal = custo_dia_ideal * 30
+      let diferenca = custo_mes_hoje - custo_mes_ideal
+
+      let nome = "Linha " + codigo
+      if (codigo == "") {
+        nome = "Linha não informada"
+      }
+
+      // O tipo escolhe a cor: resumo_destaque_sobra, _falta ou _certo
+      let tipo = "certo"
+      let titulo = "A frota desta linha está no tamanho certo"
+      let valor = "0 ônibus"
+      let legenda = "para remanejar"
+      let custo = "Sem diferença de custo"
+      let conclusao = "Continue acompanhando: a demanda muda ao longo do ano, e os sensores do DataBus mostram quando for hora de ajustar."
+
+      if (ideal < onibus) {
+        tipo = "sobra"
+        titulo = `Esta linha pode liberar ${onibus - ideal} ônibus`
+        valor = `${diferenca.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`
+        legenda = "de economia por mês"
+        custo = `${(diferenca * 12).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} em 12 meses`
+        conclusao = `Os ${onibus - ideal} ônibus liberados podem ir para linhas lotadas, sem a empresa comprar veículos novos.`
+      } else if (ideal > onibus) {
+        tipo = "falta"
+        titulo = `Esta linha precisa de mais ${ideal - onibus} ônibus`
+        valor = `+${ideal - onibus} ônibus`
+        legenda = "para atender a demanda"
+        custo = `Custo extra de ${(diferenca * -1).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} por mês`
+        conclusao = "Antes de comprar ônibus novos, vale trazer veículos de linhas com sobra. É isso que os dados do DataBus ajudam a encontrar."
+      }
+
+      html_resumo = `
+        <div class="resumo_destaque resumo_destaque_${tipo}">
+          <div class="resumo_destaque_textos">
+            <div class="resumo_destaque_linha">${nome}</div>
+            <div class="resumo_destaque_titulo">${titulo}</div>
+            <div class="resumo_destaque_explicacao">Ocupação média hoje: ${ocupacao_hoje}%. Com a frota ideal: ${ocupacao_ideal}%.</div>
+          </div>
+          <div class="resumo_destaque_valores">
+            <div class="resumo_destaque_valor">${valor}</div>
+            <div class="resumo_destaque_legenda">${legenda}</div>
+            <div class="resumo_destaque_complemento">${custo}</div>
+          </div>
+        </div>
+
+        <div class="resumo_frotas">
+          <div class="resumo_frota">
+            <div class="resumo_frota_titulo">HOJE</div>
+            <span class="resumo_numero_onibus">${onibus}</span> <span class="resumo_palavra_onibus">ônibus</span>
+            <div class="resumo_ocupacao"><span>Ocupação média</span><b>${ocupacao_hoje}%</b></div>
+            <div class="resumo_custo"><span>Custo por mês</span><b class="resumo_custo_valor">${custo_mes_hoje.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</b></div>
+          </div>
+          <div class="resumo_frota resumo_frota_ideal">
+            <div class="resumo_frota_titulo">COM A FROTA IDEAL</div>
+            <span class="resumo_numero_onibus resumo_numero_onibus_ideal">${ideal}</span> <span class="resumo_palavra_onibus">ônibus</span>
+            <div class="resumo_ocupacao"><span>Ocupação média</span><b>${ocupacao_ideal}%</b></div>
+            <div class="resumo_custo"><span>Custo por mês</span><b class="resumo_custo_valor">${custo_mes_ideal.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</b></div>
+          </div>
+        </div>
+
+        <button class="resumo_botao_ver_contas" onclick="mostrarContas()">Ver o cálculo passo a passo</button>
+      `
+
+      html_contas = `
+        <div class="contas">
+          <div class="contas_topo">
+            <button class="contas_botao_voltar" onclick="mostrarResumo()">← Voltar ao resumo</button>
+            <span class="contas_etiqueta_da_linha">${nome}</span>
+          </div>
+          <div class="contas_titulo">Como chegamos nesse resultado</div>
+
+          <div class="contas_dois_passos">
+            <div class="contas_passo">
+              <div class="contas_passo_titulo"><span class="bolinha_numero">1</span> Quanto a linha custa hoje</div>
+              <div class="contas_calculo"><span class="contas_calculo_operacao">${onibus} ônibus × ${viagens} viagens × ${km} km × ${custo_km.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span><b class="contas_calculo_resultado">= ${custo_dia_hoje.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} por dia</b></div>
+              <div class="contas_calculo_final"><span class="contas_calculo_operacao">${custo_dia_hoje.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} × 30 dias</span><b class="contas_calculo_resultado">= ${custo_mes_hoje.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} por mês</b></div>
+            </div>
+            <div class="contas_passo">
+              <div class="contas_passo_titulo"><span class="bolinha_numero">2</span> Quão cheios estão os ônibus</div>
+              <div class="contas_calculo"><span class="contas_calculo_operacao">${onibus} ônibus × ${viagens} viagens × ${lugares} lugares</span><b class="contas_calculo_resultado">= ${onibus * capacidade} lugares por dia</b></div>
+              <div class="contas_calculo_final"><span class="contas_calculo_operacao">${passageiros} passageiros ÷ ${onibus * capacidade} lugares</span><b class="contas_calculo_resultado">= ${ocupacao_hoje}% ocupados</b></div>
+            </div>
+          </div>
+
+          <div class="contas_dois_passos">
+            <div class="contas_passo">
+              <div class="contas_passo_titulo"><span class="bolinha_numero">3</span> Quantos ônibus bastam</div>
+              <div class="contas_calculo"><span class="contas_calculo_operacao">${passageiros} passageiros ÷ ${capacidade} por ônibus cheio</span><b class="contas_calculo_resultado">= ${(passageiros / capacidade).toFixed(2)} ônibus</b></div>
+              <div class="contas_calculo_final"><span class="contas_calculo_operacao">Arredondando para cima</span><b class="contas_calculo_resultado">= ${ideal} ônibus</b></div>
+            </div>
+            <div class="contas_passo">
+              <div class="contas_passo_titulo"><span class="bolinha_numero">4</span> Quanto custaria</div>
+              <div class="contas_calculo"><span class="contas_calculo_operacao">${ideal} ônibus × ${viagens} viagens × ${km} km × ${custo_km.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span><b class="contas_calculo_resultado">= ${custo_dia_ideal.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} por dia</b></div>
+              <div class="contas_calculo_final"><span class="contas_calculo_operacao">${custo_dia_ideal.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} × 30 dias</span><b class="contas_calculo_resultado">= ${custo_mes_ideal.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} por mês</b></div>
+            </div>
+          </div>
+
+          <div class="contas_conclusao contas_conclusao_${tipo}">${conclusao}</div>
+        </div>
+      `
+
+      area_resultado.innerHTML = html_resumo
+
+    } else {
+      area_resultado.innerHTML = `
+        <div class="erro">
+          <div class="erro_titulo">Confira os dados</div>
+          <div class="erro_texto">Preencha todos os campos com números maiores que zero. Para decimais, use ponto (ex: 10.93).</div>
+        </div>
+      `
+    }
+  }
+
+  function mostrarContas() {
+    area_resultado.innerHTML = html_contas
+  }
+
+  function mostrarResumo() {
+    area_resultado.innerHTML = html_resumo
+  }
+
+</script>
+
+</html>
