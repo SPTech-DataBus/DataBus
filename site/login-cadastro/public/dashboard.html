@@ -11,7 +11,7 @@
     <script src="js/sessao.js"></script>
 </head>
 
-<body onload="validarSessao()">
+<body onload="validarSessao(); buscarKpis()">
     <header class="navbar dashboard">
         <a href="index.html" class="logo">
             <img src="imgs/Símbolo.png" alt="Logo DATABUS" width="40" height="40">
@@ -323,6 +323,87 @@
             <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
             <script>
+                // ===== KPIs: dados vindos da API (rota /kpis) =====
+                const idEmpresa = sessionStorage.ID_EMPRESA;
+
+                // chamada no onload do body
+                function buscarKpis() {
+                    // sessão antiga, de antes do login guardar a empresa: pede para entrar de novo
+                    if (idEmpresa == undefined) {
+                        limparSessao();
+                        return;
+                    }
+
+                    buscarKpiRemanejamento();
+                }
+
+                // as VIEWs devolvem uma linha por período: separa a do período atual e a do anterior
+                function separarPeriodos(dados) {
+                    const periodos = { atual: undefined, anterior: undefined };
+
+                    for (let i = 0; i < dados.length; i++) {
+                        if (dados[i].periodo == 'atual') {
+                            periodos.atual = dados[i];
+                        } else if (dados[i].periodo == 'anterior') {
+                            periodos.anterior = dados[i];
+                        }
+                    }
+
+                    return periodos;
+                }
+
+                // avisa no card quando a API não respondeu ou deu erro
+                function mostrarErroKpi(idValor, idComparativo) {
+                    document.getElementById(idValor).innerHTML = '--';
+                    document.getElementById(idComparativo).innerHTML = 'Erro ao carregar. Verifique se a API está rodando.';
+                    document.getElementById(idComparativo).classList.add('comparativo-ruim');
+                }
+
+                // KPI 1: oportunidades de remanejamento
+                function buscarKpiRemanejamento() {
+                    fetch(`/kpis/remanejamento/${idEmpresa}`)
+                        .then(function (resposta) {
+                            if (resposta.ok) {
+                                resposta.json().then(function (dados) {
+                                    console.log(`KPI remanejamento: ${JSON.stringify(dados)}`);
+                                    exibirKpiRemanejamento(dados);
+                                });
+                            } else {
+                                console.error('Erro na API ao buscar a KPI de remanejamento');
+                                mostrarErroKpi('kpi_remanejamento', 'kpi_remanejamento_comparativo');
+                            }
+                        })
+                        .catch(function (erro) {
+                            console.error(`Erro ao buscar a KPI de remanejamento: ${erro.message}`);
+                            mostrarErroKpi('kpi_remanejamento', 'kpi_remanejamento_comparativo');
+                        });
+                }
+
+                function exibirKpiRemanejamento(dados) {
+                    const periodos = separarPeriodos(dados);
+
+                    // período sem linha na VIEW = nenhuma linha identificada
+                    let qtdAtual = 0;
+                    let qtdAnterior = 0;
+
+                    if (periodos.atual != undefined) {
+                        qtdAtual = Number(periodos.atual.qtd_linhas);
+                    }
+                    if (periodos.anterior != undefined) {
+                        qtdAnterior = Number(periodos.anterior.qtd_linhas);
+                    }
+
+                    // o número negativo já vem com "-", então só coloca o "+" quando aumentou
+                    const diferenca = qtdAtual - qtdAnterior;
+                    let sinal = '';
+                    if (diferenca > 0) {
+                        sinal = '+';
+                    }
+
+                    document.getElementById('kpi_remanejamento').innerHTML = qtdAtual;
+                    document.getElementById('kpi_remanejamento_comparativo').innerHTML = `${sinal}${diferenca} vs. período anterior (${qtdAnterior})`;
+                }
+
                 // dados do gráfico de ocupação por linha
                 const nomesDasLinhas = ['2019-AC', '1721-10', '3016-21', '407M-10', '607C-10'];
                 const porcentagemDeOcupacaoDasLinhas = [92, 87, 81, 60, 31];
