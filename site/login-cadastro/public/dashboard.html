@@ -336,6 +336,7 @@
 
                     buscarKpiRemanejamento();
                     buscarKpiLinhasForaFaixa();
+                    buscarKpiAlertas();
                 }
 
                 // as VIEWs devolvem uma linha por período: separa a do período atual e a do anterior
@@ -476,6 +477,51 @@
 
                     const percForaFaixaAnterior = calcularPercentual(Number(periodos.anterior.qtd_fora_faixa), Number(periodos.anterior.total_linhas));
                     exibirComparativoPp('kpi_fora_faixa_comparativo', percForaFaixaAtual, percForaFaixaAnterior);
+                }
+
+                // KPI 3: comparativo histórico de alertas
+                function buscarKpiAlertas() {
+                    fetch(`/kpis/alertas/${idEmpresa}`)
+                        .then(function (resposta) {
+                            if (resposta.ok) {
+                                resposta.json().then(function (dados) {
+                                    console.log(`KPI alertas: ${JSON.stringify(dados)}`);
+                                    exibirKpiAlertas(dados);
+                                });
+                            } else {
+                                console.error('Erro na API ao buscar a KPI de alertas');
+                                mostrarErroKpi('kpi_alertas', 'kpi_alertas_comparativo');
+                            }
+                        })
+                        .catch(function (erro) {
+                            console.error(`Erro ao buscar a KPI de alertas: ${erro.message}`);
+                            mostrarErroKpi('kpi_alertas', 'kpi_alertas_comparativo');
+                        });
+                }
+
+                function exibirKpiAlertas(dados) {
+                    const periodos = separarPeriodos(dados);
+
+                    // sem viagens no período atual não dá para calcular a porcentagem
+                    if (periodos.atual == undefined) {
+                        document.getElementById('kpi_alertas').innerHTML = '--';
+                        document.getElementById('kpi_alertas_comparativo').innerHTML = 'Sem dados nas últimas 4 semanas';
+                        return;
+                    }
+
+                    const totalViagensAtual = Number(periodos.atual.total_viagens);
+                    const qtdAlertasAtual = Number(periodos.atual.qtd_alertas);
+                    const percAlertasAtual = calcularPercentual(qtdAlertasAtual, totalViagensAtual);
+
+                    document.getElementById('kpi_alertas').innerHTML = `${percAlertasAtual.toFixed(0)}%`;
+
+                    if (periodos.anterior == undefined) {
+                        document.getElementById('kpi_alertas_comparativo').innerHTML = 'Sem dados do período anterior';
+                        return;
+                    }
+
+                    const percAlertasAnterior = calcularPercentual(Number(periodos.anterior.qtd_alertas), Number(periodos.anterior.total_viagens));
+                    exibirComparativoPp('kpi_alertas_comparativo', percAlertasAtual, percAlertasAnterior);
                 }
 
                 // dados do gráfico de ocupação por linha
