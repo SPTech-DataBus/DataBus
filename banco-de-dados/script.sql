@@ -285,3 +285,30 @@ SELECT
 FROM registro_sensor
 WHERE fk_sensor = 3
 GROUP BY fk_sensor;
+
+
+-- ====== FILTRO DE LINHAS POR REGIÃO ====== --
+
+-- Linhas intermunicipais
+SELECT
+    linha,
+    ocupacao,
+    CASE
+        WHEN ocupacao > 100 THEN 'Alta ocupação'
+        WHEN ocupacao < 70 THEN 'Baixa ocupação'
+        ELSE 'Ocupação adequada'
+    END AS 'faixa'
+FROM vw_kpi_linhas_fora_faixa
+WHERE regiao = 'Intermunicipal' AND periodo = 'atual';
+
+-- Linhas municipais
+SELECT
+    linha,
+    ocupacao,
+    CASE
+        WHEN ocupacao > 100 THEN 'Alta ocupação'
+        WHEN ocupacao < 70 THEN 'Baixa ocupação'
+        ELSE 'Ocupação adequada'
+    END AS 'faixa'
+FROM vw_kpi_linhas_fora_faixa
+WHERE regiao = 'Municipal' AND periodo = 'atual';
