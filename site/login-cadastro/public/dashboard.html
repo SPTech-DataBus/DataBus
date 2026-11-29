@@ -45,49 +45,119 @@
             <h1>Dashboard de Ocupação de Frota</h1>
             <p>Acompanhe a utilização da frota e identifique oportunidades de melhoria na operação.</p>
 
+            <!-- KPIs: os números são preenchidos pelo JS com os dados da API (rota /kpis) -->
             <div class="kpis">
                 <div class="kpi kpi-amarela">
                     <div class="kpi-titulo">
                         <span class="kpi-icone icone-amarelo">
-                            <img src="imgs/icone-onibus.svg" alt="Ônibus" width="24" height="24">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 6 2 7"></path>
+                                <path d="M10 6h4"></path>
+                                <path d="m22 7-2-1"></path>
+                                <rect width="16" height="16" x="4" y="3" rx="2"></rect>
+                                <path d="M4 11h16"></path>
+                                <path d="M8 15h.01"></path>
+                                <path d="M16 15h.01"></path>
+                                <path d="M6 19v2"></path>
+                                <path d="M18 21v-2"></path>
+                            </svg>
                         </span>
                         <h4>Oportunidades de remanejamento</h4>
+
+                        <!-- ícone (i): o texto da kpi-tooltip aparece quando passa o mouse -->
+                        <span class="kpi-info">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <path d="M12 16v-4"></path>
+                                <path d="M12 8h.01"></path>
+                            </svg>
+                            <span class="kpi-tooltip">
+                                Linhas com baixa ocupação que podem ceder um ônibus (abaixo de 70%) e linhas com
+                                ocupação alta que precisam receber (acima de 105%). O DataBus só identifica: quem
+                                decide é o gestor.
+                            </span>
+                        </span>
                     </div>
-                    <h2 id="kpi_remanejamento"></h2>
-                    <p>Realocações para amanhã que aliviam linhas lotadas sem aumentar a frota.</p>
+
+                    <div class="kpi-valor">
+                        <h2 id="kpi_remanejamento"></h2>
+                        <span>linhas identificadas</span>
+                    </div>
+
+                    <span class="kpi-comparativo" id="kpi_remanejamento_comparativo"></span>
                 </div>
 
-                <div class="kpi kpi-verde">
+                <div class="kpi kpi-azul">
                     <div class="kpi-titulo">
-                        <span class="kpi-icone icone-verde">
-                            <img src="imgs/icone-seta-baixo.svg" alt="Seta para baixo" width="24" height="24">
+                        <span class="kpi-icone icone-azul">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M17 6.1H3"></path>
+                                <path d="M21 12.1H3"></path>
+                                <path d="M15.1 18H3"></path>
+                            </svg>
                         </span>
-                        <h4>Alertas de baixa ocupação</h4>
-                    </div>
-                    <h2 id="kpi_baixa_ocupacao"></h2>
-                    <p>Linhas abaixo de 60% de utilização.</p>
-                </div>
+                        <h4>Linhas fora da faixa adequada</h4>
 
-                <div class="kpi kpi-vermelha">
-                    <div class="kpi-titulo">
-                        <span class="kpi-icone icone-vermelho">
-                            <img src="imgs/icone-seta-cima.svg" alt="Seta para cima" width="24" height="24">
+                        <span class="kpi-info">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <path d="M12 16v-4"></path>
+                                <path d="M12 8h.01"></path>
+                            </svg>
+                            <span class="kpi-tooltip">
+                                Percentual de linhas cuja ocupação média ficou abaixo de 70% ou acima de 100% da
+                                capacidade. Compara o período selecionado com o anterior, em pontos percentuais
+                                (p.p.). Menos linhas fora da faixa é melhor.
+                            </span>
                         </span>
-                        <h4>Alertas de alta ocupação</h4>
                     </div>
-                    <h2 id="kpi_alta_ocupacao"></h2>
-                    <p>Linhas acima de 85% de utilização.</p>
+
+                    <div class="kpi-valor">
+                        <h2 id="kpi_fora_faixa"></h2>
+                        <span>das linhas</span>
+                    </div>
+
+                    <p class="kpi-detalhe" id="kpi_fora_faixa_detalhe"></p>
+                    <span class="kpi-comparativo" id="kpi_fora_faixa_comparativo"></span>
                 </div>
 
                 <div class="kpi kpi-roxa">
                     <div class="kpi-titulo">
                         <span class="kpi-icone icone-roxo">
-                            <img src="imgs/icone-grafico.svg" alt="Gráfico" width="24" height="24">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="18" x2="18" y1="20" y2="10"></line>
+                                <line x1="12" x2="12" y1="20" y2="4"></line>
+                                <line x1="6" x2="6" y1="20" y2="14"></line>
+                            </svg>
                         </span>
-                        <h4>Comparativo histórico</h4>
+                        <h4>Comparativo histórico de alertas</h4>
+
+                        <span class="kpi-info">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <path d="M12 16v-4"></path>
+                                <path d="M12 8h.01"></path>
+                            </svg>
+                            <span class="kpi-tooltip">
+                                Alerta = viagem com ocupação alta (acima de 105%) ou baixa (abaixo de 70%). Compara
+                                o período selecionado com o anterior, em pontos percentuais (p.p.).
+                            </span>
+                        </span>
                     </div>
-                    <h2 id="kpi_comparativo" class="texto-roxo"></h2>
-                    <p>Ocupação média do dia acima da média dos últimos 7 dias.</p>
+
+                    <div class="kpi-valor">
+                        <h2 id="kpi_alertas"></h2>
+                        <span>das viagens com alertas</span>
+                    </div>
+
+                    <span class="kpi-comparativo" id="kpi_alertas_comparativo"></span>
+                    <p class="kpi-rodape">Viagens que apresentaram alta (&gt;105%) ou baixa (&lt;70%) ocupação.</p>
                 </div>
             </div>
 
@@ -253,17 +323,6 @@
             <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
             <script>
-                // dados da KPI
-                const oportunidadesRemanejamento = 2;
-                const linhasBaixaOcupacao = 2;
-                const linhasAltaOcupacao = 3;
-                const comparativoHistorico = 18; // em porcentagem
-
-                document.getElementById('kpi_remanejamento').innerHTML = oportunidadesRemanejamento;
-                document.getElementById('kpi_baixa_ocupacao').innerHTML = linhasBaixaOcupacao;
-                document.getElementById('kpi_alta_ocupacao').innerHTML = linhasAltaOcupacao;
-                document.getElementById('kpi_comparativo').innerHTML = '+' + comparativoHistorico + '%';
-
                 // dados do gráfico de ocupação por linha
                 const nomesDasLinhas = ['2019-AC', '1721-10', '3016-21', '407M-10', '607C-10'];
                 const porcentagemDeOcupacaoDasLinhas = [92, 87, 81, 60, 31];
