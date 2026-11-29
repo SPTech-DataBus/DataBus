@@ -335,6 +335,7 @@
                     }
 
                     buscarKpiRemanejamento();
+                    buscarKpiLinhasForaFaixa();
                 }
 
                 // as VIEWs devolvem uma linha por período: separa a do período atual e a do anterior
@@ -357,6 +358,33 @@
                     document.getElementById(idValor).innerHTML = '--';
                     document.getElementById(idComparativo).innerHTML = 'Erro ao carregar. Verifique se a API está rodando.';
                     document.getElementById(idComparativo).classList.add('comparativo-ruim');
+                }
+
+                // porcentagem sem divisão por zero (sem total, devolve 0 em vez de NaN)
+                function calcularPercentual(parte, total) {
+                    if (total == 0) {
+                        return 0;
+                    }
+                    return parte / total * 100;
+                }
+
+                // selo em pontos percentuais para as KPIs em que diminuir é melhor (KPI 2 e 3)
+                function exibirComparativoPp(idComparativo, percAtual, percAnterior) {
+                    const comparativo = document.getElementById(idComparativo);
+
+                    // compara os valores já arredondados, para bater com o que aparece na tela
+                    const diferenca = Number(percAtual.toFixed(0)) - Number(percAnterior.toFixed(0));
+                    const textoAnterior = `vs. período anterior (${percAnterior.toFixed(0)}%)`;
+
+                    if (diferenca < 0) {
+                        comparativo.innerHTML = `▼ ${diferenca} p.p. ${textoAnterior}`;
+                        comparativo.classList.add('comparativo-bom');
+                    } else if (diferenca > 0) {
+                        comparativo.innerHTML = `▲ +${diferenca} p.p. ${textoAnterior}`;
+                        comparativo.classList.add('comparativo-ruim');
+                    } else {
+                        comparativo.innerHTML = `Igual ao período anterior (${percAnterior.toFixed(0)}%)`;
+                    }
                 }
 
                 // KPI 1: oportunidades de remanejamento
@@ -402,6 +430,52 @@
 
                     document.getElementById('kpi_remanejamento').innerHTML = qtdAtual;
                     document.getElementById('kpi_remanejamento_comparativo').innerHTML = `${sinal}${diferenca} vs. período anterior (${qtdAnterior})`;
+                }
+
+                // KPI 2: linhas fora da faixa adequada
+                function buscarKpiLinhasForaFaixa() {
+                    fetch(`/kpis/linhas-fora-faixa/${idEmpresa}`)
+                        .then(function (resposta) {
+                            if (resposta.ok) {
+                                resposta.json().then(function (dados) {
+                                    console.log(`KPI linhas fora da faixa: ${JSON.stringify(dados)}`);
+                                    exibirKpiLinhasForaFaixa(dados);
+                                });
+                            } else {
+                                console.error('Erro na API ao buscar a KPI de linhas fora da faixa');
+                                mostrarErroKpi('kpi_fora_faixa', 'kpi_fora_faixa_comparativo');
+                            }
+                        })
+                        .catch(function (erro) {
+                            console.error(`Erro ao buscar a KPI de linhas fora da faixa: ${erro.message}`);
+                            mostrarErroKpi('kpi_fora_faixa', 'kpi_fora_faixa_comparativo');
+                        });
+                }
+
+                function exibirKpiLinhasForaFaixa(dados) {
+                    const periodos = separarPeriodos(dados);
+
+                    // sem linhas no período atual não dá para calcular a porcentagem
+                    if (periodos.atual == undefined) {
+                        document.getElementById('kpi_fora_faixa').innerHTML = '--';
+                        document.getElementById('kpi_fora_faixa_detalhe').innerHTML = 'Sem dados nas últimas 4 semanas';
+                        return;
+                    }
+
+                    const totalLinhasAtual = Number(periodos.atual.total_linhas);
+                    const qtdForaFaixaAtual = Number(periodos.atual.qtd_fora_faixa);
+                    const percForaFaixaAtual = calcularPercentual(qtdForaFaixaAtual, totalLinhasAtual);
+
+                    document.getElementById('kpi_fora_faixa').innerHTML = `${percForaFaixaAtual.toFixed(0)}%`;
+                    document.getElementById('kpi_fora_faixa_detalhe').innerHTML = `${qtdForaFaixaAtual} de ${totalLinhasAtual} linhas`;
+
+                    if (periodos.anterior == undefined) {
+                        document.getElementById('kpi_fora_faixa_comparativo').innerHTML = 'Sem dados do período anterior';
+                        return;
+                    }
+
+                    const percForaFaixaAnterior = calcularPercentual(Number(periodos.anterior.qtd_fora_faixa), Number(periodos.anterior.total_linhas));
+                    exibirComparativoPp('kpi_fora_faixa_comparativo', percForaFaixaAtual, percForaFaixaAnterior);
                 }
 
                 // dados do gráfico de ocupação por linha
