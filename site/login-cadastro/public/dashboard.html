@@ -190,12 +190,13 @@
                                 <th>Destino</th>
                                 <th>Ocupação</th>
                                 <th>Simulação</th>
+                                <th></th>
                             </tr>
                         </thead>
 
                         <tbody id="tabela_remanejamento">
                             <tr>
-                                <td colspan="7" class="mensagem_tabela">Carregando...</td>
+                                <td colspan="8" class="mensagem_tabela">Carregando...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -532,7 +533,7 @@
                 function mostrarMensagemRemanejamento(texto) {
                     document.getElementById('tabela_remanejamento').innerHTML = `
                         <tr>
-                            <td colspan="7" class="mensagem_tabela">${texto}</td>
+                            <td colspan="8" class="mensagem_tabela">${texto}</td>
                         </tr>`;
                 }
 
@@ -600,6 +601,8 @@
                                     <p>Destino <span class="cor_${classificarOcupacao(ocupacaoDestino)}">${ocupacaoDestino.toFixed(0)}%</span>
                                         → <span class="cor_${classificarOcupacao(ocupacaoDestinoSimulada)}">${ocupacaoDestinoSimulada.toFixed(0)}%</span></p>
                                 </td>
+                                <!-- botão do protótipo: a ação ainda será definida pelo grupo -->
+                                <td><button type="button" class="botao_detalhes">Detalhes</button></td>
                             </tr>`;
                     }
 

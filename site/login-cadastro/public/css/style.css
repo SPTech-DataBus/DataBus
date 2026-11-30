@@ -1089,6 +1089,23 @@ button:hover {
     font-weight: 700;
 }
 
+/* botão "Detalhes": branco com borda, como no protótipo */
+.tabela_oportunidade_remanejamento .botao_detalhes {
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    color: #0b4a99;
+    background-color: #ffffff;
+    border: 1px solid #d7e2ec;
+    border-radius: 6px;
+    padding: 7px 13px;
+    cursor: pointer;
+}
+
+.tabela_oportunidade_remanejamento .botao_detalhes:hover {
+    background-color: #f4f6f9;
+}
+
 .tabela_oportunidade_remanejamento .mensagem_tabela {
     text-align: center;
     font-size: 13px;
