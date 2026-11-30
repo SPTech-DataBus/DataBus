@@ -908,8 +908,8 @@ button:hover {
     font-weight: 400;
     color: #6b7280;
     text-align: left;
-    padding: 0 8px 10px;
-    border-bottom: 1px solid #e5e7eb;
+    padding: 10px 8px;
+    background-color: #f4f6f9; /* fundo cinza claro do cabeçalho, como no protótipo */
 }
 
 .tabela_oportunidade_remanejamento td {
