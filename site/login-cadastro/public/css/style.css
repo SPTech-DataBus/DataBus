@@ -1176,3 +1176,201 @@ button:hover {
     font-size: 22px;
     font-weight: 600;
 }
+
+/* MONITORAMENTO ATUAL DA FROTA
+   as regras começam com .monitoramento_frota para não mudar o resto do site */
+.monitoramento_frota {
+    margin-top: 30px;
+}
+
+.monitoramento_frota .titulo_secao {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.monitoramento_frota .titulo_secao h3 {
+    color: #163b57;
+    font-size: 18px;
+}
+
+.monitoramento_frota .selo_sensores {
+    background-color: #e3f4e8;
+    color: #1e7b3a;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 12px;
+}
+
+.monitoramento_frota .cartao {
+    background-color: #ffffff;
+    border: 1px solid #dfe3ea;
+    border-radius: 12px;
+    padding: 24px 24px 22px;
+}
+
+.monitoramento_frota .cabecalho_tabela {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.monitoramento_frota .titulo {
+    font-size: 18px;
+    font-weight: 700;
+    color: #163b57;
+    margin-bottom: 4px;
+}
+
+.monitoramento_frota .subtitulo {
+    font-size: 13px;
+    color: #6b7280;
+}
+
+/* selo do topo: amarelo quando tem sensor sem sinal, verde quando todos estão ativos */
+.monitoramento_frota .selo_status {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 12px;
+    white-space: nowrap;
+}
+
+.monitoramento_frota .selo_alerta {
+    background-color: #fff3d6;
+    color: #8a5a00;
+}
+
+.monitoramento_frota .selo_ok {
+    background-color: #e3f4e8;
+    color: #1e7b3a;
+}
+
+.monitoramento_frota .contadores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 18px 0;
+}
+
+.monitoramento_frota .contador {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 1px solid #d7e2ec;
+    border-radius: 16px;
+    color: #163b57;
+    font-size: 13px;
+}
+
+.monitoramento_frota .quadrado {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+}
+
+.monitoramento_frota .tabela {
+    overflow-x: auto; /* se a tela for pequena, a tabela ganha uma barra de rolagem */
+}
+
+.monitoramento_frota table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+.monitoramento_frota th {
+    font-size: 13px;
+    font-weight: 400;
+    color: #6b7280;
+    text-align: left;
+    padding: 10px 8px;
+    background-color: #f4f6f9;
+}
+
+.monitoramento_frota td {
+    padding: 12px 8px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #163b57;
+    font-size: 13px;
+}
+
+.monitoramento_frota .veiculo {
+    font-weight: 700;
+}
+
+.monitoramento_frota .ocupacao {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.monitoramento_frota .barra {
+    width: 60px;
+    height: 6px;
+    border-radius: 3px;
+    background-color: #e8edf2;
+    overflow: hidden;
+}
+
+.monitoramento_frota .barra_preenchida {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+}
+
+/* etiqueta colorida da classificação */
+.monitoramento_frota .etiqueta {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 12px;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.monitoramento_frota .bolinha_status {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 4px;
+    border-radius: 50%;
+}
+
+.monitoramento_frota .status_ativo {
+    background-color: #2e8b57;
+}
+
+.monitoramento_frota .status_instavel {
+    background-color: #f0b429;
+}
+
+.monitoramento_frota .status_offline {
+    background-color: #d93b3b;
+}
+
+.monitoramento_frota .mensagem_tabela {
+    text-align: center;
+    color: #6b7280;
+}
+
+/* cores das faixas de ocupação (mesmas da tabela de remanejamento) */
+.monitoramento_frota .fundo_baixa {
+    background-color: #d93b3b;
+}
+
+.monitoramento_frota .fundo_adequada {
+    background-color: #2e8b57;
+}
+
+.monitoramento_frota .fundo_atencao {
+    background-color: #f08c2b;
+}
+
+.monitoramento_frota .fundo_alta {
+    background-color: #8b1e1e;
+}
