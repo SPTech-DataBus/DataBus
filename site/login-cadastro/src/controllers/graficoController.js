@@ -32,7 +32,40 @@ function buscarMonitoramento(req, res) {
     });
 }
 
+function buscarPadraoSemanal(req, res) {
+
+    var idEmpresa = req.params.idEmpresa;
+    var idLinha = req.params.idLinha;
+
+    console.log(`Recuperando o padrão semanal da linha ${idLinha} da empresa ${idEmpresa}`);
+
+    graficoModel.buscarPadraoSemanal(idEmpresa, idLinha).then(function (resultado) {
+        res.status(200).json(resultado);
+    }).catch(function (erro) {
+        console.log(erro);
+        console.log("Houve um erro ao buscar o padrão semanal.", erro.sqlMessage);
+        res.status(500).json(erro.sqlMessage);
+    });
+}
+
+function buscarLinhas(req, res) {
+
+    var idEmpresa = req.params.idEmpresa;
+
+    console.log(`Recuperando as linhas da empresa ${idEmpresa}`);
+
+    graficoModel.buscarLinhas(idEmpresa).then(function (resultado) {
+        res.status(200).json(resultado);
+    }).catch(function (erro) {
+        console.log(erro);
+        console.log("Houve um erro ao buscar as linhas.", erro.sqlMessage);
+        res.status(500).json(erro.sqlMessage);
+    });
+}
+
 module.exports = {
     buscarRemanejamento,
-    buscarMonitoramento
+    buscarMonitoramento,
+    buscarPadraoSemanal,
+    buscarLinhas
 }
