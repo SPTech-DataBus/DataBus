@@ -161,64 +161,6 @@
                 </div>
             </div>
 
-            <h3 class="section-title">ANÁLISE GERAL</h3>
-
-            <div class="graficos">
-                <div class="grafico-tamanho">
-                    <div class="grafico-cabecalho">
-                        <h2>Ocupação por linha</h2>
-                        <p>Ocupação média do dia, colorida pela faixa de ocupação.</p>
-                    </div>
-
-                    <div class="chart-container">
-                        <canvas id="grafico_ocupacao_por_linha"></canvas>
-                    </div>
-                </div>
-
-                <div class="grafico-tamanho">
-                    <div class="grafico-cabecalho">
-                        <h2>Distribuição das linhas por faixa de ocupação</h2>
-                        <p>Quantidade de linhas em cada faixa de ocupação média do dia.</p>
-                    </div>
-
-                    <div class="distribuicao-conteudo">
-                        <div class="grafico-rosca-container">
-                            <canvas id="grafico_distribuicao_das_linhas"></canvas>
-
-                            <!-- texto que fica no meio da rosca -->
-                            <div class="total-no-centro">
-                                <h2>15</h2>
-                                <p>linhas</p>
-                            </div>
-                        </div>
-
-                        <!-- legenda do gráfico -->
-                        <ul class="legenda-rosca">
-                            <li>
-                                <span class="bolinha" style="background-color: #C0392B;"></span>
-                                <span class="legenda-nome">Alta ocupação (acima de 85%)</span>
-                                <b>3 (20%)</b>
-                            </li>
-                            <li>
-                                <span class="bolinha" style="background-color: #FCA814;"></span>
-                                <span class="legenda-nome">Atenção (acima 80%)</span>
-                                <b>4 (27%)</b>
-                            </li>
-                            <li>
-                                <span class="bolinha" style="background-color: #0050A0;"></span>
-                                <span class="legenda-nome">Adequada (acima de 60%)</span>
-                                <b>6 (40%)</b>
-                            </li>
-                            <li>
-                                <span class="bolinha" style="background-color: #2A9D8F;"></span>
-                                <span class="legenda-nome">Baixa ocupação (abaixo de 60%)</span>
-                                <b>2 (13%)</b>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-
             <!-- GRÁFICO 1: as linhas da tabela são montadas pelo JS com os dados da API (rota /graficos/remanejamento) -->
             <section class="tabela_oportunidade_remanejamento">
                 <section class="cabecalho_tabela">
@@ -313,8 +255,6 @@
                     </section>
                 </section>
             </section>
-
-            <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
             <script>
                 // ===== KPIs: dados vindos da API (rota /kpis) =====
@@ -804,97 +744,6 @@
 
                     document.getElementById('tabela_monitoramento').innerHTML = linhasTabela;
                 }
-
-                // dados do gráfico de ocupação por linha
-                const nomesDasLinhas = ['2019-AC', '1721-10', '3016-21', '407M-10', '607C-10'];
-                const porcentagemDeOcupacaoDasLinhas = [92, 87, 81, 60, 31];
-                const coresDasBarras = [
-                    '#C0392B', // vermelho: alta ocupação (acima de 85%)
-                    '#C0392B', // vermelho: alta ocupação (acima de 85%)
-                    '#FCA814', // laranja: atenção (60% a 85%)
-                    '#0050A0', // azul: adequada (35% a 60%)
-                    '#2A9D8F'  // verde: baixa ocupação (abaixo de 35%)
-                ];
-
-                const canvasGraficoOcupacaoPorLinha = document.getElementById('grafico_ocupacao_por_linha');
-                new Chart(canvasGraficoOcupacaoPorLinha, {
-                    type: 'bar',
-                    data: {
-                        labels: nomesDasLinhas,
-                        datasets: [{
-                            label: 'Ocupação média (%)',
-                            data: porcentagemDeOcupacaoDasLinhas,
-                            backgroundColor: coresDasBarras,
-                            borderRadius: 5
-                        }]
-                    },
-
-                    options: {
-                        indexAxis: 'y', // transforma em barras horizontais
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: {
-                                display: false // esconde a legenda em cima do gráfico
-                            }
-                        },
-                        scales: {
-                            x: {
-                                beginAtZero: true,
-                                max: 100,
-                                grid: { //linhas atrás das barras
-                                    display: true,
-                                    color: '#E8EDF2'
-                                },
-                                ticks: {
-                                    stepSize: 20, //coloca as marcações de 20 em 20%
-                                    callback: function (value) {
-                                        return value + '%';
-                                    }
-                                }
-                            },
-                            y: {
-                                grid: {
-                                    display: false //tira as linhas horizontais atras das barras
-                                }
-                            }
-                        }
-                    }
-                });
-
-                // dados do gráfico de distribuição das linhas por faixa de ocupação
-                const nomesDasFaixasDeOcupacao = ['Alta ocupação', 'Atenção', 'Adequada', 'Baixa ocupação'];
-                const quantidadeDeLinhasPorFaixa = [3, 4, 6, 2]; // total: 15 linhas
-                const coresDasFaixas = [
-                    '#C0392B', // vermelho: alta ocupação
-                    '#FCA814', // laranja: atenção
-                    '#0050A0', // azul: adequada
-                    '#2A9D8F'  // verde: baixa ocupação
-                ];
-
-                const canvasGraficoDistribuicaoDasLinhas = document.getElementById('grafico_distribuicao_das_linhas');
-                new Chart(canvasGraficoDistribuicaoDasLinhas, {
-                    type: 'doughnut', // gráfico de rosca
-                    data: {
-                        labels: nomesDasFaixasDeOcupacao,
-                        datasets: [{
-                            label: 'Quantidade de linhas',
-                            data: quantidadeDeLinhasPorFaixa,
-                            backgroundColor: coresDasFaixas,
-                            borderColor: 'white', // espaço branco entre as fatias
-                            borderWidth: 2
-                        }]
-                    },
-
-                    options: {
-                        cutout: '65%', // tamanho do buraco no meio da rosca
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: {
-                                display: false // a legenda foi feita no HTML, ao lado do gráfico
-                            }
-                        }
-                    }
-                });
             </script>
 
         </main>
