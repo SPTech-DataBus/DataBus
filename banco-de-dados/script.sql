@@ -366,8 +366,8 @@ INSERT INTO viagem (dt_viagem, dt_hora_inicio, dt_hora_fim, fk_linha, fk_onibus)
 (CURDATE(), CURDATE(), NULL, 7, 11);
 
 INSERT INTO registro_sensor (movimento_entrada, movimento_saida, data_hora, fk_sensor) VALUES
-(74,  0, NOW() - INTERVAL 4 MINUTE,  1),
-(52,  0, NOW() - INTERVAL 17 MINUTE, 2),
+(40,  0, NOW() - INTERVAL 4 MINUTE,  1),
+(80,  0, NOW() - INTERVAL 17 MINUTE, 2),
 (102, 0, NOW() - INTERVAL 6 MINUTE,  6),
 (34,  0, NOW() - INTERVAL 40 MINUTE, 7),
 (110, 0, NOW() - INTERVAL 3 MINUTE,  8),
