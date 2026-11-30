@@ -312,3 +312,67 @@ SELECT
     END AS 'faixa'
 FROM vw_kpi_linhas_fora_faixa
 WHERE regiao = 'Municipal' AND periodo = 'atual';
+
+-- Dados de teste necessários para os gráficos da DASHBOARD:
+
+INSERT INTO onibus (placa, capacidade_maxima, status_onibus, fk_empresa) VALUES
+('JCC3412', 100, 'Ativo', 1),
+('LEO6671', 100, 'Ativo', 1),
+('FRT2B45', 100, 'Ativo', 1),
+('GHK7C21', 100, 'Ativo', 1),
+('MNP3D88', 100, 'Ativo', 1),
+('QRS9E10', 100, 'Ativo', 1);
+
+INSERT INTO sensor (modelo, data_instalacao, status_sensor, fk_onibus) VALUES
+('HC-SR04', '2026-09-21', 'Ativo', 6),
+('HC-SR04', '2026-09-21', 'Ativo', 7),
+('HC-SR04', '2026-09-21', 'Ativo', 8),
+('HC-SR04', '2026-09-21', 'Ativo', 9),
+('HC-SR04', '2026-09-21', 'Ativo', 10),
+('HC-SR04', '2026-09-21', 'Ativo', 11);
+
+INSERT INTO linha (codigo, nome, total_passageiros, regiao, fk_empresa) VALUES
+('8700-10', 'Vila Prudente - Centro', 0, 'Municipal', 1),
+('5106-10', 'Jardim Angela - Pinheiros', 0, 'Municipal', 1);
+
+INSERT INTO viagem (dt_viagem, dt_hora_inicio, dt_hora_fim, fk_linha, fk_onibus) VALUES
+(CURDATE() - INTERVAL 1 DAY, CURDATE() - INTERVAL 1 DAY, CURDATE(), 1, 1),
+(CURDATE() - INTERVAL 1 DAY, CURDATE() - INTERVAL 1 DAY, CURDATE(), 1, 2),
+(CURDATE() - INTERVAL 1 DAY, CURDATE() - INTERVAL 1 DAY, CURDATE(), 2, 6),
+(CURDATE() - INTERVAL 1 DAY, CURDATE() - INTERVAL 1 DAY, CURDATE(), 2, 7),
+(CURDATE() - INTERVAL 1 DAY, CURDATE() - INTERVAL 1 DAY, CURDATE(), 6, 8),
+(CURDATE() - INTERVAL 1 DAY, CURDATE() - INTERVAL 1 DAY, CURDATE(), 6, 9),
+(CURDATE() - INTERVAL 1 DAY, CURDATE() - INTERVAL 1 DAY, CURDATE(), 7, 10),
+(CURDATE() - INTERVAL 1 DAY, CURDATE() - INTERVAL 1 DAY, CURDATE(), 7, 11);
+
+INSERT INTO registro_sensor (movimento_entrada, movimento_saida, data_hora, fk_sensor) VALUES
+(44,  0, CURDATE() - INTERVAL 1 DAY, 1),
+(46,  0, CURDATE() - INTERVAL 1 DAY, 2),
+(46,  0, CURDATE() - INTERVAL 1 DAY, 6),
+(50,  0, CURDATE() - INTERVAL 1 DAY, 7),
+(106, 0, CURDATE() - INTERVAL 1 DAY, 8),
+(110, 0, CURDATE() - INTERVAL 1 DAY, 9),
+(110, 0, CURDATE() - INTERVAL 1 DAY, 10),
+(114, 0, CURDATE() - INTERVAL 1 DAY, 11);
+
+INSERT INTO viagem (dt_viagem, dt_hora_inicio, dt_hora_fim, fk_linha, fk_onibus) VALUES
+(CURDATE(), CURDATE(), NULL, 1, 1),
+(CURDATE(), CURDATE(), NULL, 1, 2),
+(CURDATE(), CURDATE(), NULL, 2, 6),
+(CURDATE(), CURDATE(), NULL, 2, 7),
+(CURDATE(), CURDATE(), NULL, 6, 8),
+(CURDATE(), CURDATE(), NULL, 6, 9),
+(CURDATE(), CURDATE(), NULL, 7, 10),
+(CURDATE(), CURDATE(), NULL, 7, 11);
+
+INSERT INTO registro_sensor (movimento_entrada, movimento_saida, data_hora, fk_sensor) VALUES
+(74,  0, NOW() - INTERVAL 4 MINUTE,  1),
+(52,  0, NOW() - INTERVAL 17 MINUTE, 2),
+(102, 0, NOW() - INTERVAL 6 MINUTE,  6),
+(34,  0, NOW() - INTERVAL 40 MINUTE, 7),
+(110, 0, NOW() - INTERVAL 3 MINUTE,  8),
+(88,  0, NOW() - INTERVAL 5 MINUTE,  9),
+(118, 0, NOW() - INTERVAL 2 MINUTE,  10),
+(95,  0, NOW() - INTERVAL 8 MINUTE,  11);
+
+SELECT * FROM vw_kpi_remanejamento WHERE fk_empresa = 1 AND periodo = 'atual';
