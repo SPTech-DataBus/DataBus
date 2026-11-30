@@ -376,3 +376,38 @@ INSERT INTO registro_sensor (movimento_entrada, movimento_saida, data_hora, fk_s
 (95,  0, NOW() - INTERVAL 8 MINUTE,  11);
 
 SELECT * FROM vw_kpi_remanejamento WHERE fk_empresa = 1 AND periodo = 'atual';
+
+-- ====== GRÁFICOS DA DASHBOARD ====== --
+
+-- Gráfico 1: oportunidades de remanejamento
+SELECT
+    linha,
+    papel,
+    ocupacao,
+    ocupacao_menos_1,
+    ocupacao_mais_1
+FROM vw_kpi_remanejamento
+WHERE fk_empresa = 1 AND periodo = 'atual'
+ORDER BY ocupacao;
+
+-- Gráfico 2: monitoramento atual da frota
+SELECT
+    onibus.placa,
+    linha.codigo AS linha,
+    onibus.capacidade_maxima AS capacidade,
+    SUM(registro_sensor.movimento_entrada) - SUM(COALESCE(registro_sensor.movimento_saida, 0)) AS passageiros,
+    ROUND((SUM(registro_sensor.movimento_entrada) - SUM(COALESCE(registro_sensor.movimento_saida, 0)))
+          / onibus.capacidade_maxima * 100) AS ocupacao,
+    MAX(registro_sensor.data_hora) AS ultima_atualizacao
+FROM viagem
+JOIN onibus ON onibus.id_onibus = viagem.fk_onibus
+JOIN linha ON linha.id_linha = viagem.fk_linha
+JOIN sensor ON sensor.fk_onibus = onibus.id_onibus
+JOIN registro_sensor ON registro_sensor.fk_sensor = sensor.id_sensor
+WHERE onibus.fk_empresa = 1
+  AND viagem.dt_viagem = CURDATE()
+  AND viagem.dt_hora_fim IS NULL
+  AND registro_sensor.data_hora >= viagem.dt_hora_inicio
+GROUP BY onibus.placa, linha.codigo, onibus.capacidade_maxima
+ORDER BY onibus.placa;
+
