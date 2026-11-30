@@ -12,4 +12,12 @@ router.get("/monitoramento/:idEmpresa", function (req, res) {
     graficoController.buscarMonitoramento(req, res);
 });
 
+router.get("/padrao-semanal/:idEmpresa/:idLinha", function (req, res) {
+    graficoController.buscarPadraoSemanal(req, res);
+});
+
+router.get("/linhas/:idEmpresa", function (req, res) {
+    graficoController.buscarLinhas(req, res);
+});
+
 module.exports = router;
