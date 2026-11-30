@@ -431,3 +431,27 @@ WHERE onibus.fk_empresa = 1
 GROUP BY onibus.placa, linha.codigo, onibus.capacidade_maxima
 ORDER BY onibus.placa;
 
+-- Gráfico 3: padrão semanal de ocupação de uma linha (uma linha por viagem das últimas 4 semanas)
+SELECT
+    viagem.dt_viagem,
+    viagem.dt_hora_inicio,
+    onibus.capacidade_maxima AS capacidade,
+    SUM(registro_sensor.movimento_entrada) - SUM(COALESCE(registro_sensor.movimento_saida, 0)) AS passageiros
+FROM viagem
+JOIN linha ON linha.id_linha = viagem.fk_linha
+JOIN onibus ON onibus.id_onibus = viagem.fk_onibus
+JOIN sensor ON sensor.fk_onibus = onibus.id_onibus
+JOIN registro_sensor ON registro_sensor.fk_sensor = sensor.id_sensor
+    AND registro_sensor.data_hora BETWEEN viagem.dt_hora_inicio AND viagem.dt_hora_fim
+WHERE linha.fk_empresa = 1
+  AND linha.id_linha = 7
+  AND viagem.dt_viagem BETWEEN CURDATE() - INTERVAL 28 DAY AND CURDATE() - INTERVAL 1 DAY
+GROUP BY viagem.id_viagem, viagem.dt_viagem, viagem.dt_hora_inicio, onibus.capacidade_maxima
+ORDER BY viagem.dt_hora_inicio;
+
+-- Gráfico 3: linhas da empresa para o seletor de linha
+SELECT id_linha, codigo, regiao
+FROM linha
+WHERE fk_empresa = 1
+ORDER BY codigo;
+
