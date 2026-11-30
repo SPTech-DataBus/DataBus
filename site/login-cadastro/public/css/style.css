@@ -1012,6 +1012,122 @@ button:hover {
     color: #6b7280;
 }
 
+/* cabeçalho: título à esquerda, selo e ordenação à direita */
+.tabela_oportunidade_remanejamento .cabecalho_tabela {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.tabela_oportunidade_remanejamento .filtros_tabela {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.tabela_oportunidade_remanejamento .selo_historico {
+    background-color: #e3edf9;
+    color: #0b4a99;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 12px;
+    white-space: nowrap;
+}
+
+.tabela_oportunidade_remanejamento .ordenacao {
+    font-family: inherit;
+    font-size: 13px;
+    color: #163b57;
+    padding: 7px 10px;
+    border: 1px solid #d7e2ec;
+    border-radius: 8px;
+    background-color: #ffffff;
+    cursor: pointer;
+}
+
+/* selo cinza de "Avaliar" (o azul escuro de "Prioritária" é a .janela) */
+.tabela_oportunidade_remanejamento .janela_avaliar {
+    background-color: #e8edf2;
+    color: #163b57;
+}
+
+/* ocupação: valor colorido + barrinha */
+.tabela_oportunidade_remanejamento .ocupacao {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tabela_oportunidade_remanejamento .valor_ocupacao {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.tabela_oportunidade_remanejamento .barra {
+    width: 50px;
+    height: 5px;
+    border-radius: 3px;
+    background-color: #e8edf2;
+    overflow: hidden;
+}
+
+.tabela_oportunidade_remanejamento .barra_preenchida {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+}
+
+.tabela_oportunidade_remanejamento .simulacao p {
+    font-size: 12px;
+    color: #6b7280;
+    line-height: 1.6;
+}
+
+.tabela_oportunidade_remanejamento .simulacao span {
+    font-weight: 700;
+}
+
+.tabela_oportunidade_remanejamento .mensagem_tabela {
+    text-align: center;
+    font-size: 13px;
+    color: #6b7280;
+}
+
+/* cores das faixas de ocupação (mesma legenda do protótipo) */
+.tabela_oportunidade_remanejamento .cor_baixa {
+    color: #d93b3b;
+}
+
+.tabela_oportunidade_remanejamento .cor_adequada {
+    color: #2e8b57;
+}
+
+.tabela_oportunidade_remanejamento .cor_atencao {
+    color: #f08c2b;
+}
+
+.tabela_oportunidade_remanejamento .cor_alta {
+    color: #8b1e1e;
+}
+
+.tabela_oportunidade_remanejamento .fundo_baixa {
+    background-color: #d93b3b;
+}
+
+.tabela_oportunidade_remanejamento .fundo_adequada {
+    background-color: #2e8b57;
+}
+
+.tabela_oportunidade_remanejamento .fundo_atencao {
+    background-color: #f08c2b;
+}
+
+.tabela_oportunidade_remanejamento .fundo_alta {
+    background-color: #8b1e1e;
+}
+
 .mensagem-erro {
     margin-top: 18px;
     padding: 14px 16px;
