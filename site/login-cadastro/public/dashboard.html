@@ -11,7 +11,7 @@
     <script src="js/sessao.js"></script>
 </head>
 
-<body onload="validarSessao(); buscarKpis()">
+<body onload="validarSessao(); buscarKpis(); buscarGraficoRemanejamento()">
     <header class="navbar dashboard">
         <a href="index.html" class="logo">
             <img src="imgs/Símbolo.png" alt="Logo DATABUS" width="40" height="40">
@@ -219,104 +219,48 @@
                 </div>
             </div>
 
+            <!-- GRÁFICO 1: as linhas da tabela são montadas pelo JS com os dados da API (rota /graficos/remanejamento) -->
             <section class="tabela_oportunidade_remanejamento">
-                <section class="titulos_subtitulos">
-                    <p class="titulo">Possíveis oportunidades de remanejamento</p>
-                    <p class="subtitulo">
-                        Simulação baseada na ocupação média das viagens realizadas ao longo do dia.
-                    </p>
+                <section class="cabecalho_tabela">
+                    <section class="titulos_subtitulos">
+                        <p class="titulo">Oportunidades prioritárias de remanejamento</p>
+                        <p class="subtitulo">Linhas com desequilíbrio recorrente de ocupação.</p>
+                    </section>
+
+                    <section class="filtros_tabela">
+                        <span class="selo_historico">Histórico · 4 semanas</span>
+
+                        <select id="ordem_remanejamento" class="ordenacao" onchange="exibirTabelaRemanejamento()">
+                            <option value="origem">Menor ocupação na origem</option>
+                            <option value="destino">Maior ocupação no destino</option>
+                        </select>
+                    </section>
                 </section>
 
                 <section class="tabela">
                     <table>
                         <thead>
                             <tr>
+                                <th>Prioridade</th>
                                 <th>Origem</th>
-                                <th>Ocupação atual</th>
-                                <th>Após retirar 1 ônibus</th>
+                                <th>Ocupação</th>
                                 <th></th>
-                                <th>Destino potencial</th>
-                                <th>Ocupação atual</th>
-                                <th>Após adicionar 1 ônibus</th>
+                                <th>Destino</th>
+                                <th>Ocupação</th>
+                                <th>Simulação</th>
                             </tr>
                         </thead>
 
-                        <tbody>
+                        <tbody id="tabela_remanejamento">
                             <tr>
-                                <td class="linha">8144-22</td>
-                                <td>
-                                    <p class="valor">30%</p>
-                                    <p class="detalhe">4 ônibus · 96 passageiros</p>
-                                </td>
-                                <td>
-                                    <p class="valor_simulado">
-                                        <span class="badge">40%</span>
-                                        <span class="variacao">+10 p.p.</span>
-                                    </p>
-                                    <p class="detalhe">3 ônibus · capacidade 240</p>
-                                </td>
-                                <td class="seta">
-                                    <span class="icone_seta">
-                                        <img src="imgs/icone-seta-direita.svg" alt="Seta para a direita" width="14" height="14">
-                                    </span>
-                                </td>
-                                <td class="linha">1721-10</td>
-                                <td>
-                                    <p class="valor">87%</p>
-                                    <p class="detalhe">4 ônibus · 278 passageiros</p>
-                                </td>
-                                <td>
-                                    <p class="valor_simulado">
-                                        <span class="badge">70%</span>
-                                        <span class="variacao">−17 p.p.</span>
-                                    </p>
-                                    <p class="detalhe">5 ônibus · capacidade 400</p>
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td class="linha">607C-10</td>
-                                <td>
-                                    <p class="valor">31%</p>
-                                    <p class="detalhe">4 ônibus · 99 passageiros</p>
-                                </td>
-                                <td>
-                                    <p class="valor_simulado">
-                                        <span class="badge">41%</span>
-                                        <span class="variacao">+10 p.p.</span>
-                                    </p>
-                                    <p class="detalhe">3 ônibus · capacidade 240</p>
-                                </td>
-                                <td class="seta">
-                                    <span class="icone_seta">
-                                        <img src="imgs/icone-seta-direita.svg" alt="Seta para a direita" width="14" height="14">
-                                    </span>
-                                </td>
-                                <td class="linha">2019-AC</td>
-                                <td>
-                                    <p class="valor">92%</p>
-                                    <p class="detalhe">4 ônibus · 294 passageiros</p>
-                                </td>
-                                <td>
-                                    <p class="valor_simulado">
-                                        <span class="badge">74%</span>
-                                        <span class="variacao">−18 p.p.</span>
-                                    </p>
-                                    <p class="detalhe">5 ônibus · capacidade 400</p>
-                                </td>
+                                <td colspan="7" class="mensagem_tabela">Carregando...</td>
                             </tr>
                         </tbody>
                     </table>
                 </section>
 
                 <section class="notas">
-                    <p>
-                        Cálculo: nova ocupação = passageiros estimados ÷ nova capacidade total (80 lugares por ônibus). A análise só aparece quando a origem fica abaixo de 70% após perder 1 ônibus. <br>
-                        p.p = Pontos percentuais.
-                    </p>
-                    <p>
-                        As sugestões são estimativas de apoio à decisão. O remanejamento deve considerar itinerários, disponibilidade operacional, horários, capacidade dos veículos e regras da empresa.
-                    </p>
+                    <p>Simulação estimada (1 ônibus). O DataBus apoia a decisão, não remaneja sozinho.</p>
                 </section>
             </section>
 
@@ -522,6 +466,149 @@
 
                     const percAlertasAnterior = calcularPercentual(Number(periodos.anterior.qtd_alertas), Number(periodos.anterior.total_viagens));
                     exibirComparativoPp('kpi_alertas_comparativo', percAlertasAtual, percAlertasAnterior);
+                }
+
+                // ===== GRÁFICO 1: oportunidades de remanejamento (rota /graficos/remanejamento) =====
+
+                // pares origem → destino montados com os dados da API (usados pela ordenação sem buscar de novo)
+                let paresRemanejamento = [];
+
+                // classifica a ocupação nas faixas da legenda do protótipo (também será usada no monitoramento)
+                function classificarOcupacao(ocupacao) {
+                    if (ocupacao > 105) {
+                        return 'alta';
+                    } else if (ocupacao > 100) {
+                        return 'atencao';
+                    } else if (ocupacao >= 70) {
+                        return 'adequada';
+                    }
+                    return 'baixa';
+                }
+
+                // chamada no onload do body
+                function buscarGraficoRemanejamento() {
+                    fetch(`/graficos/remanejamento/${idEmpresa}`)
+                        .then(function (resposta) {
+                            if (resposta.ok) {
+                                resposta.json().then(function (dados) {
+                                    console.log(`Gráfico remanejamento: ${JSON.stringify(dados)}`);
+                                    montarParesRemanejamento(dados);
+                                    exibirTabelaRemanejamento();
+                                });
+                            } else {
+                                console.error('Erro na API ao buscar o gráfico de remanejamento');
+                                mostrarMensagemRemanejamento('Erro ao carregar. Verifique se a API está rodando.');
+                            }
+                        })
+                        .catch(function (erro) {
+                            console.error(`Erro ao buscar o gráfico de remanejamento: ${erro.message}`);
+                            mostrarMensagemRemanejamento('Erro ao carregar. Verifique se a API está rodando.');
+                        });
+                }
+
+                // junta a origem menos ocupada com o destino mais lotado, a 2ª com o 2º, e assim por diante
+                function montarParesRemanejamento(dados) {
+                    const origens = [];
+                    const destinos = [];
+
+                    // a API já devolve ordenado da menor para a maior ocupação
+                    for (let i = 0; i < dados.length; i++) {
+                        if (dados[i].periodo == 'atual') {
+                            if (dados[i].papel == 'Origem') {
+                                origens.push(dados[i]);
+                            } else {
+                                destinos.push(dados[i]);
+                            }
+                        }
+                    }
+
+                    // destinos do mais lotado para o menos lotado
+                    destinos.reverse();
+
+                    paresRemanejamento = [];
+                    for (let i = 0; i < origens.length && i < destinos.length; i++) {
+                        paresRemanejamento.push({
+                            origem: origens[i],
+                            destino: destinos[i]
+                        });
+                    }
+                }
+
+                function mostrarMensagemRemanejamento(texto) {
+                    document.getElementById('tabela_remanejamento').innerHTML = `
+                        <tr>
+                            <td colspan="7" class="mensagem_tabela">${texto}</td>
+                        </tr>`;
+                }
+
+                // valor colorido + barrinha de ocupação
+                function montarCelulaOcupacao(ocupacao) {
+                    const faixa = classificarOcupacao(ocupacao);
+                    const largura = Math.min(ocupacao, 100); // a barra não passa de 100%
+
+                    return `
+                        <div class="ocupacao">
+                            <span class="valor_ocupacao cor_${faixa}">${ocupacao.toFixed(0)}%</span>
+                            <span class="barra">
+                                <span class="barra_preenchida fundo_${faixa}" style="width: ${largura}%;"></span>
+                            </span>
+                        </div>`;
+                }
+
+                // chamada ao carregar os dados e quando muda a ordenação
+                function exibirTabelaRemanejamento() {
+                    if (paresRemanejamento.length == 0) {
+                        mostrarMensagemRemanejamento('Nenhuma oportunidade de remanejamento nas últimas 4 semanas.');
+                        return;
+                    }
+
+                    // ordena uma cópia conforme a opção escolhida
+                    const ordem = document.getElementById('ordem_remanejamento').value;
+                    const pares = paresRemanejamento.slice();
+
+                    pares.sort(function (a, b) {
+                        if (ordem == 'destino') {
+                            return Number(b.destino.ocupacao) - Number(a.destino.ocupacao);
+                        }
+                        return Number(a.origem.ocupacao) - Number(b.origem.ocupacao);
+                    });
+
+                    let linhasTabela = '';
+
+                    for (let i = 0; i < pares.length; i++) {
+                        const ocupacaoOrigem = Number(pares[i].origem.ocupacao);
+                        const ocupacaoOrigemSimulada = Number(pares[i].origem.ocupacao_menos_1);
+                        const ocupacaoDestino = Number(pares[i].destino.ocupacao);
+                        const ocupacaoDestinoSimulada = Number(pares[i].destino.ocupacao_mais_1);
+
+                        // origem abaixo de 50% é prioridade; a partir de 50% o gestor avalia
+                        let prioridade = '<span class="janela">Prioritária</span>';
+                        if (ocupacaoOrigem >= 50) {
+                            prioridade = '<span class="janela janela_avaliar">Avaliar</span>';
+                        }
+
+                        linhasTabela += `
+                            <tr>
+                                <td>${prioridade}</td>
+                                <td class="linha">${pares[i].origem.linha}</td>
+                                <td>${montarCelulaOcupacao(ocupacaoOrigem)}</td>
+                                <td class="seta">
+                                    <span class="icone_seta">
+                                        <img src="imgs/icone-seta-direita.svg" alt="Seta para a direita" width="14" height="14">
+                                    </span>
+                                </td>
+                                <td class="linha">${pares[i].destino.linha}</td>
+                                <td>${montarCelulaOcupacao(ocupacaoDestino)}</td>
+                                <td class="simulacao">
+                                    <p>Origem <span class="cor_${classificarOcupacao(ocupacaoOrigem)}">${ocupacaoOrigem.toFixed(0)}%</span>
+                                        → <span class="cor_${classificarOcupacao(ocupacaoOrigemSimulada)}">${ocupacaoOrigemSimulada.toFixed(0)}%</span></p>
+                                    <p>Destino <span class="cor_${classificarOcupacao(ocupacaoDestino)}">${ocupacaoDestino.toFixed(0)}%</span>
+                                        → <span class="cor_${classificarOcupacao(ocupacaoDestinoSimulada)}">${ocupacaoDestinoSimulada.toFixed(0)}%</span></p>
+                                </td>
+                            </tr>`;
+                    }
+
+                    document.getElementById('tabela_remanejamento').innerHTML = linhasTabela;
                 }
 
                 // dados do gráfico de ocupação por linha
