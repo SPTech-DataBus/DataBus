@@ -1954,6 +1954,38 @@ button:hover {
     height: 20px;
 }
 
+/* cores do selo de status e da barra: as mesmas faixas da tabela */
+.modal_veiculo .modal_status,
+.modal_veiculo .modal_barra_preenchida {
+    color: #FFF;
+}
+
+.modal_veiculo .fundo_baixa {
+    background-color: #d93b3b;
+}
+
+.modal_veiculo .fundo_atencao_baixa {
+    background-color: #d4a20f;
+}
+
+.modal_veiculo .fundo_adequada {
+    background-color: #2e8b57;
+}
+
+.modal_veiculo .fundo_atencao_alta {
+    background-color: #f08c2b;
+}
+
+.modal_veiculo .fundo_alta {
+    background-color: #8b1e1e;
+}
+
+/* quando a busca falha, o selo "Em tempo real" fica cinza */
+.modal_veiculo .modal_sem_conexao {
+    color: #6F7780;
+    background-color: #EEF0F3;
+}
+
 .modal_tempo_real {
     padding: 6px 12px;
     border-radius: 6px;

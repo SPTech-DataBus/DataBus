@@ -1057,7 +1057,7 @@
 
                         linhasTabela += `
                             <tr>
-                                <td class="veiculo"><button type="button" class="botao_veiculo" onclick="abrirModalVeiculo()">${onibus.placa}</button></td>
+                                <td class="veiculo"><button type="button" class="botao_veiculo" onclick="abrirModalVeiculo('${onibus.placa}')">${onibus.placa}</button></td>
                                 <td>${onibus.linha}</td>
                                 <td>${onibus.passageiros}</td>
                                 <td>${onibus.capacidade}</td>
@@ -1328,7 +1328,7 @@
                         </svg>
                         Última atualização: <span id="modal_hora">--</span>
                     </span>
-                    <span class="modal_tempo_real">● Em tempo real</span>
+                    <span id="modal_tempo_real" class="modal_tempo_real">● Em tempo real</span>
                 </div>
             </div>
         </div>
@@ -1337,13 +1337,101 @@
     <script>
         // ===== MODAL DO VEÍCULO =====
 
-        function abrirModalVeiculo() {
+        var INTERVALO_MODAL_MS = 5000; // 5 segundos
+        var placaDoModal = ''; // '' = modal fechado
+        var intervaloModal = undefined;
+
+        // chamada pelo botão da placa na tabela
+        function abrirModalVeiculo(placa) {
+            placaDoModal = placa;
+            mostrarSituacaoBusca(true);
+
+            // abre já com os dados que a tabela tem, sem esperar a primeira busca
+            exibirModalVeiculo(dadosMonitoramento);
+
             document.getElementById('fundo_modal').style.display = 'flex';
             document.getElementById('botao_fechar_modal').focus();
+
+            clearInterval(intervaloModal);
+            buscarDadosModal();
+            intervaloModal = setInterval(buscarDadosModal, INTERVALO_MODAL_MS);
         }
 
         function fecharModalVeiculo() {
+            clearInterval(intervaloModal); // para de buscar
+            placaDoModal = '';
             document.getElementById('fundo_modal').style.display = 'none';
+        }
+
+        // usa a mesma rota da tabela do monitoramento
+        function buscarDadosModal() {
+            var placaPedida = placaDoModal;
+
+            fetch(`/graficos/monitoramento/${idEmpresa}`)
+                .then(function (resposta) {
+                    if (resposta.ok) {
+                        resposta.json().then(function (dados) {
+                            // resposta atrasada: o modal já fechou ou abriu outro ônibus
+                            if (placaPedida != placaDoModal) {
+                                return;
+                            }
+                            mostrarSituacaoBusca(true);
+                            exibirModalVeiculo(dados);
+                        });
+                    } else {
+                        console.error('Erro na API ao buscar os dados do veículo');
+                        mostrarSituacaoBusca(false);
+                    }
+                })
+                .catch(function (erro) {
+                    console.error(`Erro ao buscar os dados do veículo: ${erro.message}`);
+                    mostrarSituacaoBusca(false);
+                });
+        }
+
+        // selo do rodapé: verde quando a busca funciona, cinza quando falha
+        function mostrarSituacaoBusca(funcionou) {
+            var selo = document.getElementById('modal_tempo_real');
+
+            if (funcionou) {
+                selo.innerHTML = '● Em tempo real';
+                selo.className = 'modal_tempo_real';
+            } else {
+                selo.innerHTML = '● Sem conexão';
+                selo.className = 'modal_tempo_real modal_sem_conexao';
+            }
+        }
+
+        // procura o ônibus pela placa e preenche o modal
+        // (se ele não estiver mais em viagem, o modal fica com os últimos valores)
+        function exibirModalVeiculo(dados) {
+            for (var i = 0; i < dados.length; i++) {
+                if (dados[i].placa == placaDoModal) {
+                    var onibus = dados[i];
+                    var ocupacao = Number(onibus.ocupacao);
+                    var faixa = classificarOcupacao(ocupacao);
+
+                    document.getElementById('modal_placa').innerHTML = onibus.placa;
+                    document.getElementById('modal_linha').innerHTML = onibus.linha;
+                    document.getElementById('modal_entradas').innerHTML = onibus.entradas;
+                    document.getElementById('modal_saidas').innerHTML = onibus.saidas;
+                    document.getElementById('modal_ocupacao').innerHTML = `${ocupacao}%`;
+                    document.getElementById('modal_passageiros').innerHTML = onibus.passageiros;
+                    document.getElementById('modal_capacidade').innerHTML = onibus.capacidade;
+
+                    var status = document.getElementById('modal_status');
+                    status.innerHTML = etiquetasClassificacao[faixa];
+                    status.className = `modal_status fundo_${faixa}`;
+
+                    var barra = document.getElementById('modal_barra_preenchida');
+                    barra.style.width = `${Math.min(ocupacao, 100)}%`; // a barra não passa de 100%
+                    barra.className = `modal_barra_preenchida fundo_${faixa}`;
+
+                    // horário do último registro do sensor, no formato 14:19:27
+                    var data = new Date(onibus.ultima_atualizacao);
+                    document.getElementById('modal_hora').innerHTML = data.toLocaleTimeString('pt-BR');
+                }
+            }
         }
 
         // fecha só quando o clique é no fundo escuro, não dentro do modal
