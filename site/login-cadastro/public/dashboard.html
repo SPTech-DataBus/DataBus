@@ -1010,7 +1010,9 @@
                     return `${horas}:${minutos}`;
                 }
 
-                // status do sensor pelo tempo desde o último registro: até 10 min ativo, até 30 min instável, depois offline
+                // tempo desde o último registro: até 10 min ativo, até 30 min instável, depois offline
+                // [ALTERADO] agora só é usado pelo filtro "Última atualização" e pelo "(há X min)";
+                // o status do sensor da tabela vem do banco (sensor.status_sensor)
                 function calcularStatusSensor(minutosSemSinal) {
                     if (minutosSemSinal <= 10) {
                         return 'ativo';
@@ -1053,6 +1055,13 @@
                     return atualizacao == 'todas' || statusSensor == atualizacao;
                 }
 
+                // [NOVO] cor da bolinha de cada status da coluna sensor.status_sensor do banco
+                const coresStatusSensor = {
+                    Ativo: 'status_ativo',           // verde
+                    Manutencao: 'status_instavel',   // amarelo
+                    Desativado: 'status_offline'     // vermelho
+                };
+
                 // chamada quando chegam dados novos da API e quando um filtro muda
                 function exibirMonitoramento() {
                     // os dados ainda não chegaram da API
@@ -1083,11 +1092,11 @@
                             continue;
                         }
 
-                        let textoStatus = 'Ativo';
                         let textoAtualizacao = formatarHora(ultimaAtualizacao);
 
+                        // [ALTERADO] o tempo desde o último registro agora só aparece na coluna "Última atualização"
+                        // (antes também trocava o status do sensor para Instável / Offline)
                         if (statusSensor != 'ativo') {
-                            textoStatus = statusSensor == 'instavel' ? 'Instável' : 'Offline';
                             textoAtualizacao += ` (há ${minutosSemSinal} min)`;
                         }
 
@@ -1106,7 +1115,8 @@
                                     </div>
                                 </td>
                                 <td><span class="etiqueta fundo_${faixa}">${etiquetasClassificacao[faixa]}</span></td>
-                                <td><span class="bolinha_status status_${statusSensor}"></span> ${textoStatus}</td>
+                                <!-- [ALTERADO] status do sensor vem da coluna sensor.status_sensor do banco (Ativo, Manutencao ou Desativado) -->
+                                <td><span class="bolinha_status ${coresStatusSensor[onibus.status_sensor]}"></span> ${onibus.status_sensor}</td>
                                 <td>${textoAtualizacao}</td>
                             </tr>`;
                     }

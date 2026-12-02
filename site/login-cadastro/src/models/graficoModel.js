@@ -31,8 +31,10 @@ function buscarRemanejamento(idEmpresa, filtros) {
     return database.executar(instrucaoSql);
 }
 
-// Gráfico 2: situação atual de cada ônibus em viagem (a classificação e o status do sensor são calculados no JS)
+// Gráfico 2: situação atual de cada ônibus em viagem (a classificação da ocupação é calculada no JS)
 // O id_linha e a regiao vão junto para a dashboard filtrar pelo tipo de linha e pela linha escolhidos
+// [ALTERADO] o status do sensor vem da coluna sensor.status_sensor (Ativo, Manutencao ou Desativado);
+// antes era calculado no JS pelo tempo desde o último registro e mudava sozinho
 function buscarMonitoramento(idEmpresa) {
 
     var instrucaoSql = `SELECT
@@ -40,6 +42,7 @@ function buscarMonitoramento(idEmpresa) {
                         linha.id_linha,
                         linha.regiao,
                         linha.codigo AS linha,
+                        sensor.status_sensor,
                         onibus.capacidade_maxima AS capacidade,
                         SUM(registro_sensor.movimento_entrada) AS entradas,
                         SUM(COALESCE(registro_sensor.movimento_saida, 0)) AS saidas,
@@ -56,7 +59,8 @@ function buscarMonitoramento(idEmpresa) {
                       AND viagem.dt_viagem = CURDATE()
                       AND viagem.dt_hora_fim IS NULL
                       AND registro_sensor.data_hora >= viagem.dt_hora_inicio
-                    GROUP BY onibus.placa, linha.id_linha, linha.regiao, linha.codigo, onibus.capacidade_maxima
+                    GROUP BY onibus.placa, linha.id_linha, linha.regiao, linha.codigo,
+                             sensor.status_sensor, onibus.capacidade_maxima
                     ORDER BY onibus.placa`;
 
     console.log("Executando a instrução SQL: \n" + instrucaoSql);
