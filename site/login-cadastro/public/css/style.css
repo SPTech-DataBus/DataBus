@@ -1775,14 +1775,11 @@ button:hover {
     border-bottom: 3px solid #FFC329;
 }
 
-.modal_cabecalho svg {
-    width: 28px;
-    height: 28px;
-}
-
+/* mesmas cores da logo do menu lateral */
 .modal_logo {
     font-size: 19px;
-    font-weight: 700;
+    font-weight: 800;
+    color: #4DA3F0;
 }
 
 .modal_logo b {

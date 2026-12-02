@@ -28,7 +28,6 @@
             <nav class="menu-dashboard">
                 <hr>
                 <a class="botao_azul" href="dashboard.html">Dashboard</a>
-                <a href="monitoramento-frota.html">Monitoramento da frota</a>
                 <a href="usuarios.html">Usuários</a>
                 <hr>
                 <a href="#" onclick="limparSessao(); return false;">Sair</a>
@@ -1299,12 +1298,8 @@
     <div id="fundo_modal" class="fundo_modal" onclick="clicarFundoModal(event)">
         <div class="modal_veiculo" role="dialog" aria-modal="true" aria-label="Detalhes do veículo">
             <div class="modal_cabecalho">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                    stroke-linejoin="round">
-                    <path d="M4 6 2 7M10 6h4M22 7l-2-1M4 11h16M8 15h.01M16 15h.01M6 19v2M18 21v-2"></path>
-                    <rect width="16" height="16" x="4" y="3" rx="2"></rect>
-                </svg>
-                <span class="modal_logo">Data<b>Bus</b></span>
+                <img src="imgs/Símbolo.png" alt="Logo DATABUS" width="32" height="32">
+                <span class="modal_logo">DATA<b>BUS</b></span>
                 <button type="button" id="botao_fechar_modal" class="modal_fechar" aria-label="Fechar"
                     onclick="fecharModalVeiculo()">&times;</button>
             </div>
