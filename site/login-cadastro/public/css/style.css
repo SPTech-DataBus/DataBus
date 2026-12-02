@@ -1292,6 +1292,8 @@ button:hover {
 
 .monitoramento_frota .tabela {
     overflow-x: auto; /* se a tela for pequena, a tabela ganha uma barra de rolagem */
+    overflow-y: auto; /* com mais ônibus, a lista rola aqui dentro em vez de esticar a página */
+    max-height: 228px; /* cabeçalho (36px) + 4 ônibus (48px cada), como no protótipo */
 }
 
 .monitoramento_frota table {
@@ -1307,6 +1309,9 @@ button:hover {
     text-align: left;
     padding: 10px 8px;
     background-color: #f4f6f9;
+    position: sticky; /* o cabeçalho fica parado enquanto a lista rola */
+    top: 0;
+    z-index: 1;
 }
 
 .monitoramento_frota td {
