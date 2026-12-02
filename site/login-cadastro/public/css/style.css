@@ -1265,27 +1265,6 @@ button:hover {
     margin-top: 30px;
 }
 
-.monitoramento_frota .titulo_secao {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 14px;
-}
-
-.monitoramento_frota .titulo_secao h3 {
-    color: #163b57;
-    font-size: 18px;
-}
-
-.monitoramento_frota .selo_sensores {
-    background-color: #e3f4e8;
-    color: #1e7b3a;
-    font-size: 11px;
-    font-weight: 600;
-    padding: 4px 10px;
-    border-radius: 12px;
-}
-
 .monitoramento_frota .cartao {
     background-color: #ffffff;
     border: 1px solid #dfe3ea;
@@ -1295,6 +1274,7 @@ button:hover {
 
 .monitoramento_frota .cabecalho_tabela {
     display: flex;
+    flex-wrap: wrap; /* em tela estreita os filtros descem */
     justify-content: space-between;
     align-items: flex-start;
     gap: 16px;
@@ -1310,25 +1290,6 @@ button:hover {
 .monitoramento_frota .subtitulo {
     font-size: 13px;
     color: #6b7280;
-}
-
-/* selo do topo: amarelo quando tem sensor sem sinal, verde quando todos estão ativos */
-.monitoramento_frota .selo_status {
-    font-size: 12px;
-    font-weight: 600;
-    padding: 5px 12px;
-    border-radius: 12px;
-    white-space: nowrap;
-}
-
-.monitoramento_frota .selo_alerta {
-    background-color: #fff3d6;
-    color: #8a5a00;
-}
-
-.monitoramento_frota .selo_ok {
-    background-color: #e3f4e8;
-    color: #1e7b3a;
 }
 
 .monitoramento_frota .contadores {
@@ -1681,6 +1642,37 @@ button:hover {
 }
 
 .filtros_dashboard .ordenacao {
+    min-width: 180px;
+    font-family: inherit;
+    font-size: 13px;
+    color: #163B57;
+    padding: 8px 10px;
+    border: 1px solid #D7E2EC;
+    border-radius: 8px;
+    background-color: #FFF;
+    cursor: pointer;
+}
+
+/* filtros da tabela de monitoramento: mesmo estilo dos filtros do topo */
+.filtros_monitoramento {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.filtros_monitoramento .filtro {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.filtros_monitoramento .filtro_rotulo {
+    color: #6F7780;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.filtros_monitoramento .ordenacao {
     min-width: 180px;
     font-family: inherit;
     font-size: 13px;

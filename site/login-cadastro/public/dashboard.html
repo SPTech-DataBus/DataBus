@@ -239,11 +239,6 @@
 
             <!-- GRÁFICO 2: preenchido pelo JS com os dados da API (rota /graficos/monitoramento), atualiza a cada 1 segundo -->
             <section class="monitoramento_frota">
-                <section class="titulo_secao">
-                    <h3>Monitoramento atual</h3>
-                    <span class="selo_sensores">● Registros dos sensores</span>
-                </section>
-
                 <section class="cartao">
                     <section class="cabecalho_tabela">
                         <section class="titulos_subtitulos">
@@ -251,7 +246,29 @@
                             <p class="subtitulo">Situação de cada ônibus e do sensor.</p>
                         </section>
 
-                        <span id="selo_monitoramento" class="selo_status"></span>
+                        <!-- filtros só desta tabela: os contadores continuam mostrando todos os ônibus -->
+                        <section class="filtros_monitoramento">
+                            <label class="filtro">
+                                <span class="filtro_rotulo">Criticidade</span>
+                                <select id="filtro_criticidade" class="ordenacao" onchange="exibirMonitoramento()">
+                                    <option value="todos">Todos</option>
+                                    <option value="alta">Alta ocupação</option>
+                                    <option value="adequada">Adequada</option>
+                                    <option value="baixa">Baixa ocupação</option>
+                                    <option value="atencao">Atenção</option>
+                                </select>
+                            </label>
+
+                            <label class="filtro">
+                                <span class="filtro_rotulo">Última atualização</span>
+                                <select id="filtro_atualizacao" class="ordenacao" onchange="exibirMonitoramento()">
+                                    <option value="todas">Todas</option>
+                                    <option value="ativo">Até 10 minutos</option>
+                                    <option value="instavel">De 11 a 30 minutos</option>
+                                    <option value="offline">Mais de 30 minutos</option>
+                                </select>
+                            </label>
+                        </section>
                     </section>
 
                     <section class="contadores">
@@ -1019,6 +1036,24 @@
                     return filtrados;
                 }
 
+                // true quando o ônibus combina com os filtros de criticidade e de última atualização
+                function passaFiltrosTabela(faixa, statusSensor) {
+                    var criticidade = document.getElementById('filtro_criticidade').value;
+                    var atualizacao = document.getElementById('filtro_atualizacao').value;
+
+                    // "Atenção" junta as duas faixas de atenção (baixa e alta)
+                    if (criticidade == 'atencao') {
+                        if (faixa != 'atencao_baixa' && faixa != 'atencao_alta') {
+                            return false;
+                        }
+                    } else if (criticidade != 'todos' && faixa != criticidade) {
+                        return false;
+                    }
+
+                    // usa os mesmos tempos da coluna "Sensores": até 10 min, até 30 min e mais que isso
+                    return atualizacao == 'todas' || statusSensor == atualizacao;
+                }
+
                 // chamada quando chegam dados novos da API e quando um filtro muda
                 function exibirMonitoramento() {
                     // os dados ainda não chegaram da API
@@ -1029,7 +1064,6 @@
                     const dados = filtrarMonitoramento(dadosMonitoramento);
                     const agora = new Date();
                     const contagem = { baixa: 0, atencao_baixa: 0, adequada: 0, atencao_alta: 0, alta: 0 };
-                    let qtdSensoresAtivos = 0;
                     let linhasTabela = '';
 
                     for (let i = 0; i < dados.length; i++) {
@@ -1045,12 +1079,15 @@
 
                         contagem[faixa]++;
 
+                        // filtros da tabela (depois da contagem, para os contadores não mudarem)
+                        if (!passaFiltrosTabela(faixa, statusSensor)) {
+                            continue;
+                        }
+
                         let textoStatus = 'Ativo';
                         let textoAtualizacao = formatarHora(ultimaAtualizacao);
 
-                        if (statusSensor == 'ativo') {
-                            qtdSensoresAtivos++;
-                        } else {
+                        if (statusSensor != 'ativo') {
                             textoStatus = statusSensor == 'instavel' ? 'Instável' : 'Offline';
                             textoAtualizacao += ` (há ${minutosSemSinal} min)`;
                         }
@@ -1083,18 +1120,13 @@
                     document.getElementById('qtd_adequada').innerHTML = contagem.adequada;
                     document.getElementById('qtd_alta').innerHTML = contagem.alta;
 
-                    // selo do topo: verde quando todos os sensores estão ativos, amarelo quando não
-                    const selo = document.getElementById('selo_monitoramento');
-                    if (qtdSensoresAtivos == dados.length) {
-                        selo.innerHTML = `● ${formatarHora(agora)} · ${qtdSensoresAtivos} de ${dados.length} com sensor ativo`;
-                        selo.className = 'selo_status selo_ok';
-                    } else {
-                        selo.innerHTML = `⚠ ${formatarHora(agora)} · ${qtdSensoresAtivos} de ${dados.length} com sensor ativo`;
-                        selo.className = 'selo_status selo_alerta';
-                    }
-
                     if (dados.length == 0) {
                         mostrarMensagemMonitoramento('Nenhum ônibus em viagem agora com os filtros escolhidos.');
+                        return;
+                    }
+
+                    if (linhasTabela == '') {
+                        mostrarMensagemMonitoramento('Nenhum ônibus com a criticidade e a última atualização escolhidas.');
                         return;
                     }
 
