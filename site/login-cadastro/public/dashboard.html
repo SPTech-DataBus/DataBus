@@ -11,7 +11,7 @@
     <script src="js/sessao.js"></script>
 </head>
 
-<body onload="validarSessao(); buscarKpis(); buscarGraficoRemanejamento(); iniciarMonitoramento()">
+<body onload="validarSessao(); buscarKpis(); buscarGraficoRemanejamento(); iniciarMonitoramento(); buscarLinhasPadraoSemanal()">
     <header class="navbar dashboard">
         <a href="index.html" class="logo">
             <img src="imgs/Símbolo.png" alt="Logo DATABUS" width="40" height="40">
@@ -814,6 +814,61 @@
                     }
 
                     document.getElementById('tabela_monitoramento').innerHTML = linhasTabela;
+                }
+
+                // ===== GRÁFICO 3: padrão semanal de ocupação (rotas /graficos/linhas e /graficos/padrao-semanal) =====
+
+                // linhas da empresa vindas da API (guardadas para saber a região da linha escolhida)
+                let linhasPadraoSemanal = [];
+
+                // chamada no onload do body: preenche o select de linhas
+                function buscarLinhasPadraoSemanal() {
+                    // sem empresa na sessão o buscarKpis() já manda para o login
+                    if (idEmpresa == undefined) {
+                        return;
+                    }
+
+                    fetch(`/graficos/linhas/${idEmpresa}`)
+                        .then(function (resposta) {
+                            if (resposta.ok) {
+                                resposta.json().then(function (dados) {
+                                    console.log(`Linhas do padrão semanal: ${JSON.stringify(dados)}`);
+                                    exibirLinhasPadraoSemanal(dados);
+                                });
+                            } else {
+                                console.error('Erro na API ao buscar as linhas');
+                                mostrarMensagemPadraoSemanal('Erro ao carregar. Verifique se a API está rodando.');
+                            }
+                        })
+                        .catch(function (erro) {
+                            console.error(`Erro ao buscar as linhas: ${erro.message}`);
+                            mostrarMensagemPadraoSemanal('Erro ao carregar. Verifique se a API está rodando.');
+                        });
+                }
+
+                function exibirLinhasPadraoSemanal(dados) {
+                    linhasPadraoSemanal = dados;
+
+                    if (dados.length == 0) {
+                        document.getElementById('subtitulo_padrao_semanal').innerHTML = 'Nenhuma linha cadastrada.';
+                        mostrarMensagemPadraoSemanal('Nenhuma linha cadastrada.');
+                        return;
+                    }
+
+                    let opcoes = '';
+                    for (let i = 0; i < dados.length; i++) {
+                        opcoes += `<option value="${dados[i].id_linha}">Linha ${dados[i].codigo}</option>`;
+                    }
+
+                    // o select já fica com a primeira linha escolhida
+                    document.getElementById('linha_padrao_semanal').innerHTML = opcoes;
+                }
+
+                function mostrarMensagemPadraoSemanal(texto) {
+                    document.getElementById('tabela_padrao_semanal').innerHTML = `
+                        <tr>
+                            <td colspan="8" class="mensagem_tabela">${texto}</td>
+                        </tr>`;
                 }
             </script>
 
