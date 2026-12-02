@@ -1390,7 +1390,7 @@ button:hover {
     font-weight: 700;
 }
 
-/* botão "detalhes" ao lado da placa: letra azul e contorno em pílula ao passar o mouse */
+/* botão "Detalhes" ao lado da placa: igual ao da tabela de oportunidades */
 .monitoramento_frota .veiculo {
     white-space: nowrap;
 }
@@ -1404,21 +1404,20 @@ button:hover {
 .monitoramento_frota .botao_veiculo {
     width: auto;
     margin-left: 6px;
-    padding: 4px 9px;
+    padding: 7px 13px;
+    font-family: inherit;
     font-size: 12px;
-    font-weight: 500;
-    color: #0052A5;
-    background: none;
-    border: 1px solid transparent;
-    border-radius: 14px;
+    font-weight: 600;
+    color: #0b4a99;
+    background-color: #ffffff;
+    border: 1px solid #d7e2ec;
+    border-radius: 6px;
     cursor: pointer;
 }
 
-.monitoramento_frota .botao_veiculo:hover,
-.monitoramento_frota .botao_veiculo:focus-visible {
-    color: #0052A5;
-    background: none;
-    border-color: #0052A5;
+.monitoramento_frota .botao_veiculo:hover {
+    color: #0b4a99;
+    background-color: #f4f6f9;
 }
 
 .monitoramento_frota .ocupacao {
