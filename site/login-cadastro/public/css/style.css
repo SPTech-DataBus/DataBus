@@ -1390,22 +1390,34 @@ button:hover {
     font-weight: 700;
 }
 
-/* placa clicável: mesma aparência do texto, com destaque ao passar o mouse */
+/* botão "detalhes" ao lado da placa: letra azul e contorno em pílula ao passar o mouse */
+.monitoramento_frota .veiculo {
+    white-space: nowrap;
+}
+
+/* mesma largura para todas as placas, assim os botões ficam um embaixo do outro */
+.monitoramento_frota .placa {
+    display: inline-block;
+    width: 76px;
+}
+
 .monitoramento_frota .botao_veiculo {
-    font: inherit;
-    color: inherit;
+    width: auto;
+    margin-left: 6px;
+    padding: 4px 9px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #0052A5;
     background: none;
     border: 1px solid transparent;
-    border-radius: 6px;
-    padding: 4px 6px;
-    margin: -5px -7px; /* compensa o padding e a borda para a tabela não mudar de tamanho */
+    border-radius: 14px;
     cursor: pointer;
 }
 
 .monitoramento_frota .botao_veiculo:hover,
 .monitoramento_frota .botao_veiculo:focus-visible {
     color: #0052A5;
-    background-color: #E8F0FB;
+    background: none;
     border-color: #0052A5;
 }
 
@@ -1869,7 +1881,6 @@ button:hover {
     display: grid;
     grid-template-columns: 1fr 1fr 1.35fr;
     gap: 12px;
-    margin-bottom: 16px;
 }
 
 .modal_numero,
@@ -1919,19 +1930,6 @@ button:hover {
     color: #0F4C4C;
 }
 
-.modal_barra {
-    height: 16px;
-    border-radius: 8px;
-    overflow: hidden;
-    background-color: #E1E6EE;
-}
-
-.modal_barra_preenchida {
-    width: 0;
-    height: 100%;
-    border-radius: 8px;
-}
-
 .modal_rodape {
     display: flex;
     justify-content: space-between;
@@ -1954,9 +1952,8 @@ button:hover {
     height: 20px;
 }
 
-/* cores do selo de status e da barra: as mesmas faixas da tabela */
-.modal_veiculo .modal_status,
-.modal_veiculo .modal_barra_preenchida {
+/* cores do selo de status: as mesmas faixas da tabela */
+.modal_veiculo .modal_status {
     color: #FFF;
 }
 

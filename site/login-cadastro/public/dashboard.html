@@ -1057,7 +1057,7 @@
 
                         linhasTabela += `
                             <tr>
-                                <td class="veiculo"><button type="button" class="botao_veiculo" onclick="abrirModalVeiculo('${onibus.placa}')">${onibus.placa}</button></td>
+                                <td class="veiculo"><span class="placa">${onibus.placa}</span> <button type="button" class="botao_veiculo" onclick="abrirModalVeiculo('${onibus.placa}')">Detalhes</button></td>
                                 <td>${onibus.linha}</td>
                                 <td>${onibus.passageiros}</td>
                                 <td>${onibus.capacidade}</td>
@@ -1098,7 +1098,7 @@
                         return;
                     }
 
-                    // só redesenha quando algo muda: se o botão da placa for trocado no meio do clique, o clique se perde
+                    // só redesenha quando algo muda: se o botão "detalhes" for trocado no meio do clique, o clique se perde
                     if (linhasTabela != ultimaTabelaMonitoramento) {
                         document.getElementById('tabela_monitoramento').innerHTML = linhasTabela;
                         ultimaTabelaMonitoramento = linhasTabela;
@@ -1313,10 +1313,6 @@
                             <span><span id="modal_passageiros">--</span> de <span id="modal_capacidade">--</span></span>
                         </div>
                     </div>
-
-                    <div class="modal_barra">
-                        <div id="modal_barra_preenchida" class="modal_barra_preenchida"></div>
-                    </div>
                 </div>
 
                 <div class="modal_rodape">
@@ -1341,7 +1337,7 @@
         var placaDoModal = ''; // '' = modal fechado
         var intervaloModal = undefined;
 
-        // chamada pelo botão da placa na tabela
+        // chamada pelo botão "detalhes" da tabela
         function abrirModalVeiculo(placa) {
             placaDoModal = placa;
             mostrarSituacaoBusca(true);
@@ -1422,10 +1418,6 @@
                     var status = document.getElementById('modal_status');
                     status.innerHTML = etiquetasClassificacao[faixa];
                     status.className = `modal_status fundo_${faixa}`;
-
-                    var barra = document.getElementById('modal_barra_preenchida');
-                    barra.style.width = `${Math.min(ocupacao, 100)}%`; // a barra não passa de 100%
-                    barra.className = `modal_barra_preenchida fundo_${faixa}`;
 
                     // horário do último registro do sensor, no formato 14:19:27
                     var data = new Date(onibus.ultima_atualizacao);
