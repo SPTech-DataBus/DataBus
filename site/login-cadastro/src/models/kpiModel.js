@@ -37,7 +37,10 @@ function buscarRemanejamento(idEmpresa, filtros) {
     return database.executar(instrucaoSql);
 }
 
-// KPI 2: total de linhas e quantas ficaram fora da faixa adequada (70% a 100%)
+// KPI 2: total de linhas e quantas ficaram fora da faixa adequada (acima de 75% até 100%)
+// Faixas: baixa < 70% · atenção baixa 70% a 75% · adequada acima de 75% até 100%
+//         · atenção alta acima de 100% até 105% · alta acima de 105%
+// Fora da faixa adequada = até 75% (baixa ou atenção baixa) ou acima de 100% (atenção alta ou alta)
 function buscarLinhasForaFaixa(idEmpresa, filtros) {
 
     var instrucaoSql = `SELECT
@@ -49,7 +52,7 @@ function buscarLinhasForaFaixa(idEmpresa, filtros) {
                             periodo,
                             id_linha,
                             CASE
-                                WHEN ROUND(SUM(passageiros) / SUM(capacidade) * 100, 1) < 70
+                                WHEN ROUND(SUM(passageiros) / SUM(capacidade) * 100, 1) <= 75
                                   OR ROUND(SUM(passageiros) / SUM(capacidade) * 100, 1) > 100 THEN 1
                                 ELSE 0
                             END AS fora_faixa

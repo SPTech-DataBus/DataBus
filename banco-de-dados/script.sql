@@ -213,7 +213,9 @@ WHERE periodo IS NOT NULL
 GROUP BY fk_empresa, regiao, periodo, id_linha, linha
 HAVING ocupacao > 105 OR (ocupacao < 70 AND ocupacao_menos_1 <= 100);
 
--- 3) KPI 2: ocupação média de cada linha no período e se está fora da faixa adequada (70% a 100%)
+-- 3) KPI 2: ocupação média de cada linha no período e se está fora da faixa adequada (acima de 75% até 100%)
+--    Faixas: baixa < 70% · atenção baixa 70% a 75% · adequada acima de 75% até 100%
+--            · atenção alta acima de 100% até 105% · alta acima de 105%
 CREATE VIEW vw_kpi_linhas_fora_faixa AS
 SELECT
     fk_empresa,
@@ -222,7 +224,7 @@ SELECT
     linha,
     ROUND(SUM(passageiros) / SUM(capacidade) * 100, 1) AS 'ocupacao',
     CASE
-        WHEN ROUND(SUM(passageiros) / SUM(capacidade) * 100, 1) < 70
+        WHEN ROUND(SUM(passageiros) / SUM(capacidade) * 100, 1) <= 75
           OR ROUND(SUM(passageiros) / SUM(capacidade) * 100, 1) > 100 THEN 1
         ELSE 0
     END AS 'fora_faixa'
@@ -294,9 +296,11 @@ SELECT
     linha,
     ocupacao,
     CASE
-        WHEN ocupacao > 100 THEN 'Alta ocupação'
-        WHEN ocupacao < 70 THEN 'Baixa ocupação'
-        ELSE 'Ocupação adequada'
+        WHEN ocupacao > 105 THEN 'Alta ocupação'
+        WHEN ocupacao > 100 THEN 'Atenção: alta ocupação'
+        WHEN ocupacao > 75 THEN 'Ocupação adequada'
+        WHEN ocupacao >= 70 THEN 'Atenção: baixa ocupação'
+        ELSE 'Baixa ocupação'
     END AS 'faixa'
 FROM vw_kpi_linhas_fora_faixa
 WHERE regiao = 'Intermunicipal' AND periodo = 'atual';
@@ -306,9 +310,11 @@ SELECT
     linha,
     ocupacao,
     CASE
-        WHEN ocupacao > 100 THEN 'Alta ocupação'
-        WHEN ocupacao < 70 THEN 'Baixa ocupação'
-        ELSE 'Ocupação adequada'
+        WHEN ocupacao > 105 THEN 'Alta ocupação'
+        WHEN ocupacao > 100 THEN 'Atenção: alta ocupação'
+        WHEN ocupacao > 75 THEN 'Ocupação adequada'
+        WHEN ocupacao >= 70 THEN 'Atenção: baixa ocupação'
+        ELSE 'Baixa ocupação'
     END AS 'faixa'
 FROM vw_kpi_linhas_fora_faixa
 WHERE regiao = 'Municipal' AND periodo = 'atual';

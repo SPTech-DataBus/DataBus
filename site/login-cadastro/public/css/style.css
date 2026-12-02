@@ -1178,8 +1178,12 @@ button:hover {
     color: #2e8b57;
 }
 
-.tabela_oportunidade_remanejamento .cor_atencao {
-    color: #f08c2b;
+.tabela_oportunidade_remanejamento .cor_atencao_baixa {
+    color: #b8860b; /* atenção baixa: 70% a 75% */
+}
+
+.tabela_oportunidade_remanejamento .cor_atencao_alta {
+    color: #f08c2b; /* atenção alta: acima de 100% até 105% */
 }
 
 .tabela_oportunidade_remanejamento .cor_alta {
@@ -1194,8 +1198,12 @@ button:hover {
     background-color: #2e8b57;
 }
 
-.tabela_oportunidade_remanejamento .fundo_atencao {
-    background-color: #f08c2b;
+.tabela_oportunidade_remanejamento .fundo_atencao_baixa {
+    background-color: #d4a20f; /* atenção baixa: 70% a 75% */
+}
+
+.tabela_oportunidade_remanejamento .fundo_atencao_alta {
+    background-color: #f08c2b; /* atenção alta: acima de 100% até 105% */
 }
 
 .tabela_oportunidade_remanejamento .fundo_alta {
@@ -1446,8 +1454,12 @@ button:hover {
     background-color: #2e8b57;
 }
 
-.monitoramento_frota .fundo_atencao {
-    background-color: #f08c2b;
+.monitoramento_frota .fundo_atencao_baixa {
+    background-color: #d4a20f; /* atenção baixa: 70% a 75% */
+}
+
+.monitoramento_frota .fundo_atencao_alta {
+    background-color: #f08c2b; /* atenção alta: acima de 100% até 105% */
 }
 
 .monitoramento_frota .fundo_alta {
@@ -1600,8 +1612,12 @@ button:hover {
     background-color: #2e8b57;
 }
 
-.padrao_semanal .fundo_atencao {
-    background-color: #f08c2b;
+.padrao_semanal .fundo_atencao_baixa {
+    background-color: #d4a20f; /* atenção baixa: 70% a 75% */
+}
+
+.padrao_semanal .fundo_atencao_alta {
+    background-color: #f08c2b; /* atenção alta: acima de 100% até 105% */
 }
 
 .padrao_semanal .fundo_alta {

@@ -137,9 +137,10 @@
                                 <path d="M12 8h.01"></path>
                             </svg>
                             <span class="kpi-tooltip">
-                                Percentual de linhas cuja ocupação média ficou abaixo de 70% ou acima de 100% da
-                                capacidade. Compara o período selecionado com o anterior, em pontos percentuais
-                                (p.p.). Menos linhas fora da faixa é melhor.
+                                Percentual de linhas cuja ocupação média ficou fora da faixa adequada (acima de 75%
+                                até 100% da capacidade), ou seja, em baixa, atenção ou alta. Compara o período
+                                selecionado com o anterior, em pontos percentuais (p.p.). Menos linhas fora da faixa
+                                é melhor.
                             </span>
                         </span>
                     </div>
@@ -255,9 +256,12 @@
 
                     <section class="contadores">
                         <span class="contador">Monitorados <b id="qtd_monitorados">0</b></span>
+                        <!-- faixas: baixa < 70% · atenção baixa 70% a 75% · adequada acima de 75% até 100%
+                             · atenção alta acima de 100% até 105% · alta acima de 105% -->
                         <span class="contador"><span class="quadrado fundo_baixa"></span> Baixa <b id="qtd_baixa">0</b></span>
-                        <span class="contador"><span class="quadrado fundo_atencao"></span> Atenção <b id="qtd_atencao">0</b></span>
+                        <span class="contador"><span class="quadrado fundo_atencao_baixa"></span> Atenção baixa <b id="qtd_atencao_baixa">0</b></span>
                         <span class="contador"><span class="quadrado fundo_adequada"></span> Adequada <b id="qtd_adequada">0</b></span>
+                        <span class="contador"><span class="quadrado fundo_atencao_alta"></span> Atenção alta <b id="qtd_atencao_alta">0</b></span>
                         <span class="contador"><span class="quadrado fundo_alta"></span> Alta <b id="qtd_alta">0</b></span>
                     </section>
 
@@ -329,8 +333,9 @@
 
                     <section class="legenda">
                         <span><span class="quadrado fundo_baixa"></span> &lt; 70% Baixa</span>
-                        <span><span class="quadrado fundo_adequada"></span> 70–100% Adequada</span>
-                        <span><span class="quadrado fundo_atencao"></span> 100–105% Atenção</span>
+                        <span><span class="quadrado fundo_atencao_baixa"></span> 70–75% Atenção baixa</span>
+                        <span><span class="quadrado fundo_adequada"></span> 75–100% Adequada</span>
+                        <span><span class="quadrado fundo_atencao_alta"></span> 100–105% Atenção alta</span>
                         <span><span class="quadrado fundo_alta"></span> &gt; 105% Alta</span>
                     </section>
                 </section>
@@ -690,14 +695,21 @@
                 // (usados pelo filtro de prioridade da tabela sem buscar de novo)
                 let paresRemanejamento = [];
 
-                // classifica a ocupação nas faixas da legenda do protótipo (também será usada no monitoramento)
+                // classifica a ocupação nas 5 faixas (usada nas oportunidades, no monitoramento e no padrão semanal):
+                //   baixa:         abaixo de 70%
+                //   atencao_baixa: de 70% a 75%
+                //   adequada:      acima de 75% até 100%
+                //   atencao_alta:  acima de 100% até 105%
+                //   alta:          acima de 105%
                 function classificarOcupacao(ocupacao) {
                     if (ocupacao > 105) {
                         return 'alta';
                     } else if (ocupacao > 100) {
-                        return 'atencao';
-                    } else if (ocupacao >= 70) {
+                        return 'atencao_alta';
+                    } else if (ocupacao > 75) {
                         return 'adequada';
+                    } else if (ocupacao >= 70) {
+                        return 'atencao_baixa';
                     }
                     return 'baixa';
                 }
@@ -902,8 +914,9 @@
                 // textos da etiqueta de classificação de cada faixa
                 const etiquetasClassificacao = {
                     baixa: '▼ Baixa ocupação',
+                    atencao_baixa: '⚠ Atenção: baixa',
                     adequada: '● Adequada',
-                    atencao: '⚠ Atenção: alta',
+                    atencao_alta: '⚠ Atenção: alta',
                     alta: '▲ Alta ocupação'
                 };
 
@@ -990,7 +1003,7 @@
 
                     const dados = filtrarMonitoramento(dadosMonitoramento);
                     const agora = new Date();
-                    const contagem = { baixa: 0, adequada: 0, atencao: 0, alta: 0 };
+                    const contagem = { baixa: 0, atencao_baixa: 0, adequada: 0, atencao_alta: 0, alta: 0 };
                     let qtdSensoresAtivos = 0;
                     let linhasTabela = '';
 
@@ -1040,7 +1053,8 @@
                     // contadores do topo
                     document.getElementById('qtd_monitorados').innerHTML = dados.length;
                     document.getElementById('qtd_baixa').innerHTML = contagem.baixa;
-                    document.getElementById('qtd_atencao').innerHTML = contagem.atencao;
+                    document.getElementById('qtd_atencao_baixa').innerHTML = contagem.atencao_baixa;
+                    document.getElementById('qtd_atencao_alta').innerHTML = contagem.atencao_alta;
                     document.getElementById('qtd_adequada').innerHTML = contagem.adequada;
                     document.getElementById('qtd_alta').innerHTML = contagem.alta;
 
