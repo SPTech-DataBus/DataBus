@@ -258,6 +258,56 @@
                 </section>
             </section>
 
+            <!-- GRÁFICO 3: preenchido pelo JS com os dados da API (rotas /graficos/linhas e /graficos/padrao-semanal) -->
+            <section class="padrao_semanal">
+                <section class="titulo_secao">
+                    <h3>Análise histórica</h3>
+                    <span class="selo_historico">Histórico · 4 semanas</span>
+                </section>
+
+                <section class="cartao">
+                    <section class="cabecalho_tabela">
+                        <section class="titulos_subtitulos">
+                            <p class="titulo">Padrão semanal de ocupação</p>
+                            <p class="subtitulo" id="subtitulo_padrao_semanal">Carregando...</p>
+                        </section>
+
+                        <select id="linha_padrao_semanal" class="ordenacao">
+                        </select>
+                    </section>
+
+                    <section class="tabela">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th>Seg</th>
+                                    <th>Ter</th>
+                                    <th>Qua</th>
+                                    <th>Qui</th>
+                                    <th>Sex</th>
+                                    <th>Sáb</th>
+                                    <th>Dom</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="tabela_padrao_semanal">
+                                <tr>
+                                    <td colspan="8" class="mensagem_tabela">Carregando...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </section>
+
+                    <section class="legenda">
+                        <span><span class="quadrado fundo_baixa"></span> &lt; 70% Baixa</span>
+                        <span><span class="quadrado fundo_adequada"></span> 70–100% Adequada</span>
+                        <span><span class="quadrado fundo_atencao"></span> 100–105% Atenção</span>
+                        <span><span class="quadrado fundo_alta"></span> &gt; 105% Alta</span>
+                    </section>
+                </section>
+            </section>
+
             <script>
                 // ===== KPIs: dados vindos da API (rota /kpis) =====
                 const idEmpresa = sessionStorage.ID_EMPRESA;

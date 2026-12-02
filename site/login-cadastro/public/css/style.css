@@ -1396,3 +1396,157 @@ button:hover {
 .monitoramento_frota .fundo_alta {
     background-color: #8b1e1e;
 }
+
+/* PADRÃO SEMANAL DE OCUPAÇÃO
+   as regras começam com .padrao_semanal para não mudar o resto do site */
+.padrao_semanal {
+    margin-top: 30px;
+}
+
+.padrao_semanal .titulo_secao {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.padrao_semanal .titulo_secao h3 {
+    color: #163b57;
+    font-size: 18px;
+}
+
+.padrao_semanal .selo_historico {
+    background-color: #e3edf9;
+    color: #0b4a99;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 12px;
+}
+
+.padrao_semanal .cartao {
+    background-color: #ffffff;
+    border: 1px solid #dfe3ea;
+    border-radius: 12px;
+    padding: 24px 24px 22px;
+}
+
+.padrao_semanal .cabecalho_tabela {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 14px;
+}
+
+.padrao_semanal .titulo {
+    font-size: 18px;
+    font-weight: 700;
+    color: #163b57;
+    margin-bottom: 4px;
+}
+
+.padrao_semanal .subtitulo {
+    font-size: 13px;
+    color: #6b7280;
+}
+
+.padrao_semanal .ordenacao {
+    font-family: inherit;
+    font-size: 13px;
+    color: #163b57;
+    padding: 7px 10px;
+    border: 1px solid #d7e2ec;
+    border-radius: 8px;
+    background-color: #ffffff;
+    cursor: pointer;
+}
+
+.padrao_semanal .tabela {
+    overflow-x: auto; /* se a tela for pequena, a tabela ganha uma barra de rolagem */
+}
+
+/* separate + border-spacing deixa um espaço entre os quadradinhos, como no protótipo */
+.padrao_semanal table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 6px;
+    white-space: nowrap;
+}
+
+.padrao_semanal th {
+    font-size: 13px;
+    font-weight: 700;
+    color: #163b57;
+    text-align: center;
+    padding: 4px;
+}
+
+/* nome da faixa de horário na primeira coluna */
+.padrao_semanal .faixa_horario {
+    font-size: 13px;
+    color: #163b57;
+    padding-right: 10px;
+}
+
+/* cada quadradinho com a ocupação do dia e da faixa de horário */
+.padrao_semanal .celula {
+    height: 40px;
+    min-width: 70px;
+    border-radius: 6px;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+}
+
+/* dia e faixa sem nenhuma viagem nas 4 semanas */
+.padrao_semanal .celula_vazia {
+    background-color: #e8edf2;
+    color: #6b7280;
+}
+
+.padrao_semanal .mensagem_tabela {
+    text-align: center;
+    color: #6b7280;
+    font-size: 13px;
+    padding: 14px;
+}
+
+.padrao_semanal .legenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 12px;
+    color: #6b7280;
+    font-size: 12px;
+}
+
+.padrao_semanal .legenda > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.padrao_semanal .quadrado {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+}
+
+/* cores das faixas de ocupação (mesmas da tabela de remanejamento) */
+.padrao_semanal .fundo_baixa {
+    background-color: #d93b3b;
+}
+
+.padrao_semanal .fundo_adequada {
+    background-color: #2e8b57;
+}
+
+.padrao_semanal .fundo_atencao {
+    background-color: #f08c2b;
+}
+
+.padrao_semanal .fundo_alta {
+    background-color: #8b1e1e;
+}
