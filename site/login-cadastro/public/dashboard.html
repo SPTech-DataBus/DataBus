@@ -237,7 +237,7 @@
                 </section>
             </section>
 
-            <!-- GRÁFICO 2: preenchido pelo JS com os dados da API (rota /graficos/monitoramento), atualiza a cada 5 segundos -->
+            <!-- GRÁFICO 2: preenchido pelo JS com os dados da API (rota /graficos/monitoramento), atualiza a cada 1 segundo -->
             <section class="monitoramento_frota">
                 <section class="titulo_secao">
                     <h3>Monitoramento atual</h3>
@@ -923,7 +923,15 @@
                 // últimos dados recebidos da API: quando um filtro muda, a tabela é montada de novo com eles
                 let dadosMonitoramento = undefined;
 
-                // chamada no onload do body: busca agora e repete a cada 5 segundos,
+                // [ALTERADO] de quanto em quanto tempo o monitoramento busca os dados (antes era 5000 = 5 segundos).
+                // A consulta leva cerca de 0,04 s, então 1 segundo não pesa para o servidor nem para o banco
+                const INTERVALO_MONITORAMENTO_MS = 1000;
+
+                // [NOVO] true enquanto uma busca ainda não terminou: evita acumular pedidos
+                // se o servidor demorar mais que o intervalo para responder
+                let buscandoMonitoramento = false;
+
+                // chamada no onload do body: busca agora e repete a cada 1 segundo,
                 // assim os registros que a API do Arduino grava aparecem sem precisar dar F5
                 function iniciarMonitoramento() {
                     // sem empresa na sessão o iniciarDashboard() já manda para o login
@@ -932,15 +940,22 @@
                     }
 
                     buscarMonitoramento();
-                    setInterval(buscarMonitoramento, 5000);
+                    setInterval(buscarMonitoramento, INTERVALO_MONITORAMENTO_MS);
                 }
 
                 function buscarMonitoramento() {
+                    // [NOVO] a busca anterior ainda não voltou: espera a próxima rodada
+                    if (buscandoMonitoramento) {
+                        return;
+                    }
+                    buscandoMonitoramento = true;
+
                     fetch(`/graficos/monitoramento/${idEmpresa}`)
                         .then(function (resposta) {
                             if (resposta.ok) {
-                                resposta.json().then(function (dados) {
-                                    console.log(`Monitoramento da frota: ${JSON.stringify(dados)}`);
+                                return resposta.json().then(function (dados) {
+                                    // [ALTERADO] tirado o console.log com todos os dados:
+                                    // buscando a cada 1 segundo, ele enchia o console do navegador
                                     dadosMonitoramento = dados;
                                     exibirMonitoramento();
                                 });
@@ -952,6 +967,10 @@
                         .catch(function (erro) {
                             console.error(`Erro ao buscar o monitoramento da frota: ${erro.message}`);
                             mostrarMensagemMonitoramento('Erro ao carregar. Verifique se a API está rodando.');
+                        })
+                        .finally(function () {
+                            // [NOVO] libera a próxima busca, tendo dado certo ou não
+                            buscandoMonitoramento = false;
                         });
                 }
 
