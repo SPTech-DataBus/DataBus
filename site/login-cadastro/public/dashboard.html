@@ -272,7 +272,7 @@
                             <p class="subtitulo" id="subtitulo_padrao_semanal">Carregando...</p>
                         </section>
 
-                        <select id="linha_padrao_semanal" class="ordenacao">
+                        <select id="linha_padrao_semanal" class="ordenacao" onchange="buscarPadraoSemanal()">
                         </select>
                     </section>
 
@@ -860,8 +860,109 @@
                         opcoes += `<option value="${dados[i].id_linha}">Linha ${dados[i].codigo}</option>`;
                     }
 
-                    // o select já fica com a primeira linha escolhida
+                    // o select já fica com a primeira linha escolhida, então já busca o gráfico dela
                     document.getElementById('linha_padrao_semanal').innerHTML = opcoes;
+                    buscarPadraoSemanal();
+                }
+
+                // chamada ao carregar as linhas e quando muda a linha no select
+                function buscarPadraoSemanal() {
+                    const idLinha = document.getElementById('linha_padrao_semanal').value;
+
+                    mostrarMensagemPadraoSemanal('Carregando...');
+
+                    fetch(`/graficos/padrao-semanal/${idEmpresa}/${idLinha}`)
+                        .then(function (resposta) {
+                            if (resposta.ok) {
+                                resposta.json().then(function (dados) {
+                                    console.log(`Padrão semanal: ${JSON.stringify(dados)}`);
+                                    exibirPadraoSemanal(dados, idLinha);
+                                });
+                            } else {
+                                console.error('Erro na API ao buscar o padrão semanal');
+                                mostrarMensagemPadraoSemanal('Erro ao carregar. Verifique se a API está rodando.');
+                            }
+                        })
+                        .catch(function (erro) {
+                            console.error(`Erro ao buscar o padrão semanal: ${erro.message}`);
+                            mostrarMensagemPadraoSemanal('Erro ao carregar. Verifique se a API está rodando.');
+                        });
+                }
+
+                // faixas de horário das linhas do gráfico (hora de início da viagem, o fim não entra)
+                const faixasHorario = [
+                    { nome: '06h–09h', inicio: 6, fim: 9 },
+                    { nome: '09h–16h', inicio: 9, fim: 16 },
+                    { nome: '16h–19h', inicio: 16, fim: 19 },
+                    { nome: '19h–23h', inicio: 19, fim: 23 }
+                ];
+
+                // a API manda uma linha por viagem: aqui soma os passageiros e a capacidade
+                // de cada faixa de horário em cada dia da semana e calcula a ocupação
+                function exibirPadraoSemanal(dados, idLinha) {
+                    // totais[faixa][dia], com o dia de 0 (segunda) a 6 (domingo), como as colunas da tabela
+                    const totais = [];
+                    for (let f = 0; f < faixasHorario.length; f++) {
+                        totais.push([]);
+                        for (let d = 0; d < 7; d++) {
+                            totais[f].push({ passageiros: 0, capacidade: 0 });
+                        }
+                    }
+
+                    let qtdViagens = 0;
+
+                    for (let i = 0; i < dados.length; i++) {
+                        // o banco manda a data em UTC; o new Date() converte para o horário local
+                        const inicio = new Date(dados[i].dt_hora_inicio);
+                        const hora = inicio.getHours();
+
+                        // o getDay() começa no domingo (0); assim a segunda vira 0 e o domingo vira 6
+                        const dia = (inicio.getDay() + 6) % 7;
+
+                        for (let f = 0; f < faixasHorario.length; f++) {
+                            if (hora >= faixasHorario[f].inicio && hora < faixasHorario[f].fim) {
+                                totais[f][dia].passageiros += Number(dados[i].passageiros);
+                                totais[f][dia].capacidade += Number(dados[i].capacidade);
+                                qtdViagens++;
+                            }
+                        }
+                    }
+
+                    // subtítulo: quantidade de viagens e a região da linha escolhida
+                    let regiao = '';
+                    for (let i = 0; i < linhasPadraoSemanal.length; i++) {
+                        if (linhasPadraoSemanal[i].id_linha == idLinha && linhasPadraoSemanal[i].regiao != null) {
+                            regiao = ` · linha ${linhasPadraoSemanal[i].regiao.toLowerCase()}`;
+                        }
+                    }
+                    document.getElementById('subtitulo_padrao_semanal').innerHTML = `${qtdViagens} viagens analisadas${regiao}.`;
+
+                    if (qtdViagens == 0) {
+                        mostrarMensagemPadraoSemanal('Nenhuma viagem desta linha nas últimas 4 semanas.');
+                        return;
+                    }
+
+                    let linhasTabela = '';
+
+                    for (let f = 0; f < faixasHorario.length; f++) {
+                        linhasTabela += `<tr><td class="faixa_horario">${faixasHorario[f].nome}</td>`;
+
+                        for (let d = 0; d < 7; d++) {
+                            const total = totais[f][d];
+
+                            // dia e faixa sem nenhuma viagem: quadradinho cinza
+                            if (total.capacidade == 0) {
+                                linhasTabela += `<td class="celula celula_vazia">--</td>`;
+                            } else {
+                                const ocupacao = calcularPercentual(total.passageiros, total.capacidade);
+                                linhasTabela += `<td class="celula fundo_${classificarOcupacao(ocupacao)}">${ocupacao.toFixed(0)}%</td>`;
+                            }
+                        }
+
+                        linhasTabela += `</tr>`;
+                    }
+
+                    document.getElementById('tabela_padrao_semanal').innerHTML = linhasTabela;
                 }
 
                 function mostrarMensagemPadraoSemanal(texto) {
