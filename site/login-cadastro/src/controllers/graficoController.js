@@ -1,4 +1,5 @@
 var graficoModel = require("../models/graficoModel");
+var filtros = require("./filtros");
 
 // Mesmo padrão do kpiController: sempre responde 200 com a lista (mesmo vazia), assim a dashboard não quebra
 
@@ -8,7 +9,7 @@ function buscarRemanejamento(req, res) {
 
     console.log(`Recuperando o gráfico de remanejamento da empresa ${idEmpresa}`);
 
-    graficoModel.buscarRemanejamento(idEmpresa).then(function (resultado) {
+    graficoModel.buscarRemanejamento(idEmpresa, filtros.lerFiltros(req)).then(function (resultado) {
         res.status(200).json(resultado);
     }).catch(function (erro) {
         console.log(erro);
@@ -39,7 +40,7 @@ function buscarPadraoSemanal(req, res) {
 
     console.log(`Recuperando o padrão semanal da linha ${idLinha} da empresa ${idEmpresa}`);
 
-    graficoModel.buscarPadraoSemanal(idEmpresa, idLinha).then(function (resultado) {
+    graficoModel.buscarPadraoSemanal(idEmpresa, idLinha, filtros.lerFiltros(req).dias).then(function (resultado) {
         res.status(200).json(resultado);
     }).catch(function (erro) {
         console.log(erro);

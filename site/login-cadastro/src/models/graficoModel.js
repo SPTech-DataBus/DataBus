@@ -1,18 +1,30 @@
 var database = require("../database/config");
+var ocupacaoSql = require("./ocupacaoSql");
 
 // Gráfico 1: linhas de origem e destino do remanejamento (a junção origem → destino é feita no JS da dashboard)
-// O filtro periodo = 'atual' fica no JS: pelo Node, comparar o periodo da VIEW com um texto dá erro de collation
-function buscarRemanejamento(idEmpresa) {
+// Mesma regra da vw_kpi_remanejamento, mas com o período escolhido no filtro (7 ou 28 dias).
+// O tipo de linha e a linha NÃO entram aqui: a dashboard monta os pares com todas as linhas da empresa
+// (uma origem pode ser intermunicipal e o destino municipal) e depois mostra só os pares em que
+// o tipo / a linha escolhidos aparecem, como origem ou destino
+// O filtro periodo = 'atual' fica no JS: pelo Node, comparar o periodo com um texto pode dar erro de collation
+function buscarRemanejamento(idEmpresa, filtros) {
+
+    var filtrosSoPeriodo = {
+        dias: filtros.dias
+    };
 
     var instrucaoSql = `SELECT
                         periodo,
+                        id_linha,
+                        regiao,
                         linha,
-                        papel,
-                        ocupacao,
-                        ocupacao_menos_1,
-                        ocupacao_mais_1
-                    FROM vw_kpi_remanejamento
-                    WHERE fk_empresa = ${idEmpresa}
+                        ROUND(SUM(passageiros) / SUM(capacidade) * 100, 1) AS ocupacao,
+                        ROUND(SUM(passageiros) / SUM(capacidade) * 100 * COUNT(DISTINCT id_onibus) / (COUNT(DISTINCT id_onibus) - 1), 1) AS ocupacao_menos_1,
+                        ROUND(SUM(passageiros) / SUM(capacidade) * 100 * COUNT(DISTINCT id_onibus) / (COUNT(DISTINCT id_onibus) + 1), 1) AS ocupacao_mais_1,
+                        CASE WHEN SUM(passageiros) / SUM(capacidade) * 100 > 105 THEN 'Destino' ELSE 'Origem' END AS papel
+                    FROM (${ocupacaoSql.montarOcupacaoViagem(idEmpresa, filtrosSoPeriodo)}) AS ocupacao_viagem
+                    GROUP BY periodo, id_linha, regiao, linha
+                    HAVING ocupacao > 105 OR (ocupacao < 70 AND ocupacao_menos_1 <= 100)
                     ORDER BY ocupacao`;
 
     console.log("Executando a instrução SQL: \n" + instrucaoSql);
@@ -20,10 +32,13 @@ function buscarRemanejamento(idEmpresa) {
 }
 
 // Gráfico 2: situação atual de cada ônibus em viagem (a classificação e o status do sensor são calculados no JS)
+// O id_linha e a regiao vão junto para a dashboard filtrar pelo tipo de linha e pela linha escolhidos
 function buscarMonitoramento(idEmpresa) {
 
     var instrucaoSql = `SELECT
                         onibus.placa,
+                        linha.id_linha,
+                        linha.regiao,
                         linha.codigo AS linha,
                         onibus.capacidade_maxima AS capacidade,
                         SUM(registro_sensor.movimento_entrada) - SUM(COALESCE(registro_sensor.movimento_saida, 0)) AS passageiros,
@@ -39,16 +54,16 @@ function buscarMonitoramento(idEmpresa) {
                       AND viagem.dt_viagem = CURDATE()
                       AND viagem.dt_hora_fim IS NULL
                       AND registro_sensor.data_hora >= viagem.dt_hora_inicio
-                    GROUP BY onibus.placa, linha.codigo, onibus.capacidade_maxima
+                    GROUP BY onibus.placa, linha.id_linha, linha.regiao, linha.codigo, onibus.capacidade_maxima
                     ORDER BY onibus.placa`;
 
     console.log("Executando a instrução SQL: \n" + instrucaoSql);
     return database.executar(instrucaoSql);
 }
 
-// Gráfico 3: uma linha por viagem da linha escolhida nas últimas 4 semanas
+// Gráfico 3: uma linha por viagem da linha escolhida no período do filtro (últimos 7 ou 28 dias)
 // (a separação por dia da semana e faixa de horário é feita no JS da dashboard)
-function buscarPadraoSemanal(idEmpresa, idLinha) {
+function buscarPadraoSemanal(idEmpresa, idLinha, dias) {
 
     var instrucaoSql = `SELECT
                         viagem.dt_viagem,
@@ -63,7 +78,7 @@ function buscarPadraoSemanal(idEmpresa, idLinha) {
                         AND registro_sensor.data_hora BETWEEN viagem.dt_hora_inicio AND viagem.dt_hora_fim
                     WHERE linha.fk_empresa = ${idEmpresa}
                       AND linha.id_linha = ${idLinha}
-                      AND viagem.dt_viagem BETWEEN CURDATE() - INTERVAL 28 DAY AND CURDATE() - INTERVAL 1 DAY
+                      AND viagem.dt_viagem BETWEEN CURDATE() - INTERVAL ${dias} DAY AND CURDATE() - INTERVAL 1 DAY
                     GROUP BY viagem.id_viagem, viagem.dt_viagem, viagem.dt_hora_inicio, onibus.capacidade_maxima
                     ORDER BY viagem.dt_hora_inicio`;
 

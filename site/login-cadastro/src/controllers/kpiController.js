@@ -1,7 +1,9 @@
 var kpiModel = require("../models/kpiModel");
+var filtros = require("./filtros");
 
 // Sempre responde 200 com a lista (mesmo vazia), assim a dashboard consegue mostrar
 // "sem dados" sem quebrar. O 204 do medidaController não tem corpo e o resposta.json() daria erro.
+// Os filtros da dashboard (período, tipo de linha e linha) chegam na URL e são lidos pelo filtros.js
 
 function buscarRemanejamento(req, res) {
 
@@ -9,7 +11,7 @@ function buscarRemanejamento(req, res) {
 
     console.log(`Recuperando a KPI de remanejamento da empresa ${idEmpresa}`);
 
-    kpiModel.buscarRemanejamento(idEmpresa).then(function (resultado) {
+    kpiModel.buscarRemanejamento(idEmpresa, filtros.lerFiltros(req)).then(function (resultado) {
         res.status(200).json(resultado);
     }).catch(function (erro) {
         console.log(erro);
@@ -24,7 +26,7 @@ function buscarLinhasForaFaixa(req, res) {
 
     console.log(`Recuperando a KPI de linhas fora da faixa da empresa ${idEmpresa}`);
 
-    kpiModel.buscarLinhasForaFaixa(idEmpresa).then(function (resultado) {
+    kpiModel.buscarLinhasForaFaixa(idEmpresa, filtros.lerFiltros(req)).then(function (resultado) {
         res.status(200).json(resultado);
     }).catch(function (erro) {
         console.log(erro);
@@ -39,7 +41,7 @@ function buscarAlertas(req, res) {
 
     console.log(`Recuperando a KPI de alertas da empresa ${idEmpresa}`);
 
-    kpiModel.buscarAlertas(idEmpresa).then(function (resultado) {
+    kpiModel.buscarAlertas(idEmpresa, filtros.lerFiltros(req)).then(function (resultado) {
         res.status(200).json(resultado);
     }).catch(function (erro) {
         console.log(erro);

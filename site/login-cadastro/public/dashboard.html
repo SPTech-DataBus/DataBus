@@ -11,20 +11,14 @@
     <script src="js/sessao.js"></script>
 </head>
 
-<body onload="validarSessao(); buscarKpis(); buscarGraficoRemanejamento(); iniciarMonitoramento(); buscarLinhasPadraoSemanal()">
-    <header class="navbar dashboard">
-        <a href="index.html" class="logo">
-            <img src="imgs/Símbolo.png" alt="Logo DATABUS" width="40" height="40">
-            <p>DATA<span>BUS</span></p>
-        </a>
-
-        <nav class="menu dashboard">
-            <a href="index.html">Início</a>
-        </nav>
-    </header>
-
+<body onload="validarSessao(); iniciarDashboard(); iniciarMonitoramento()">
     <div class="dashboard-layout">
         <section class="section dashboard">
+            <a href="index.html" class="logo logo_sidebar">
+                <img src="imgs/Símbolo.png" alt="Logo DATABUS" width="32" height="32">
+                <p>DATA<span>BUS</span></p>
+            </a>
+
             <div class="usuario">
                 <h2>Olá, <span id="b_usuario">usuário</span>!</h2>
                 <h6 class="botao_amarelo">ADMINISTRADOR</h6>
@@ -45,7 +39,40 @@
             <h1>Dashboard de Ocupação de Frota</h1>
             <p>Acompanhe a utilização da frota e identifique oportunidades de melhoria na operação.</p>
 
-            <!-- KPIs: os números são preenchidos pelo JS com os dados da API (rota /kpis) -->
+            <!-- FILTROS: valem para a dashboard toda (KPIs, oportunidades, monitoramento e padrão semanal) -->
+            <section class="filtros_dashboard">
+                <div class="filtro">
+                    <span class="filtro_rotulo">Tipo de linha</span>
+                    <div class="alternador" role="group" aria-label="Tipo de linha">
+                        <button type="button" class="alternador_opcao ativo" id="tipo_municipal"
+                            onclick="escolherTipoLinha('Municipal')">Municipal</button>
+                        <button type="button" class="alternador_opcao" id="tipo_intermunicipal"
+                            onclick="escolherTipoLinha('Intermunicipal')">Intermunicipal</button>
+                    </div>
+                </div>
+
+                <label class="filtro">
+                    <span class="filtro_rotulo">Linha</span>
+                    <select id="filtro_linha" class="ordenacao" onchange="aplicarFiltros()">
+                        <option value="">Todas as linhas</option>
+                    </select>
+                </label>
+
+                <label class="filtro">
+                    <span class="filtro_rotulo">Período histórico</span>
+                    <select id="filtro_periodo" class="ordenacao" onchange="aplicarFiltros()">
+                        <option value="7">Última semana</option>
+                        <option value="28" selected>Últimas 4 semanas</option>
+                    </select>
+                </label>
+            </section>
+
+            <section class="indicadores_titulo">
+                <h3>Indicadores principais</h3>
+                <span class="selo_historico" id="selo_indicadores">Histórico · últimas 4 semanas</span>
+            </section>
+
+            <!-- KPIs: os números são preenchidos pelo JS com os dados da API (rotas /kpis e /graficos/remanejamento) -->
             <div class="kpis">
                 <div class="kpi kpi-amarela">
                     <div class="kpi-titulo">
@@ -157,9 +184,9 @@
                         <span>das viagens com alertas</span>
                     </div>
 
-                    <span class="kpi-comparativo" id="kpi_alertas_comparativo"></span>
-                    <p class="kpi-rodape">Viagens que apresentaram alta (&gt;105%) ou baixa (&lt;70%) ocupação.</p>
-                </div>
+                    <p class="kpi-detalhe" id="kpi_alertas_detalhe"></p>
+
+                    <span class="kpi-comparativo" id="kpi_alertas_comparativo"></span>                </div>
             </div>
 
             <!-- GRÁFICO 1: as linhas da tabela são montadas pelo JS com os dados da API (rota /graficos/remanejamento) -->
@@ -171,11 +198,12 @@
                     </section>
 
                     <section class="filtros_tabela">
-                        <span class="selo_historico">Histórico · 4 semanas</span>
+                        <span class="selo_historico" id="selo_remanejamento">Histórico · 4 semanas</span>
 
-                        <select id="ordem_remanejamento" class="ordenacao" onchange="exibirTabelaRemanejamento()">
-                            <option value="origem">Menor ocupação na origem</option>
-                            <option value="destino">Maior ocupação no destino</option>
+                        <select id="filtro_prioridade" class="ordenacao" onchange="exibirTabelaRemanejamento()">
+                            <option value="todas">Todas as oportunidades</option>
+                            <option value="prioritaria">Somente prioritárias</option>
+                            <option value="avaliar">Somente a avaliar</option>
                         </select>
                     </section>
                 </section>
@@ -262,7 +290,7 @@
             <section class="padrao_semanal">
                 <section class="titulo_secao">
                     <h3>Análise histórica</h3>
-                    <span class="selo_historico">Histórico · 4 semanas</span>
+                    <span class="selo_historico" id="selo_padrao_semanal">Histórico · 4 semanas</span>
                 </section>
 
                 <section class="cartao">
@@ -309,20 +337,149 @@
             </section>
 
             <script>
-                // ===== KPIs: dados vindos da API (rota /kpis) =====
                 const idEmpresa = sessionStorage.ID_EMPRESA;
 
+                // ===== FILTROS: tipo de linha, linha e período histórico =====
+
+                // textos que mudam conforme o período escolhido
+                const textosPeriodo = {
+                    7: {
+                        seloIndicadores: 'Histórico · últimos 7 dias',
+                        seloCurto: 'Histórico · 7 dias',
+                        semDados: 'nos últimos 7 dias'
+                    },
+                    28: {
+                        seloIndicadores: 'Histórico · últimas 4 semanas',
+                        seloCurto: 'Histórico · 4 semanas',
+                        semDados: 'nas últimas 4 semanas'
+                    }
+                };
+
+                let tipoLinhaEscolhido = 'Municipal';
+
+                // todas as linhas da empresa (rota /graficos/linhas), usadas nos selects de linha
+                let linhasEmpresa = [];
+
+                // cada vez que um filtro muda, este número aumenta; as respostas que chegarem
+                // atrasadas de um filtro antigo são ignoradas para não sobrescrever a tela
+                let versaoFiltros = 0;
+
                 // chamada no onload do body
-                function buscarKpis() {
+                function iniciarDashboard() {
                     // sessão antiga, de antes do login guardar a empresa: pede para entrar de novo
                     if (idEmpresa == undefined) {
                         limparSessao();
                         return;
                     }
 
-                    buscarKpiRemanejamento();
+                    buscarLinhasEmpresa();
+                }
+
+                // busca as linhas da empresa uma vez e depois carrega a dashboard com os filtros
+                function buscarLinhasEmpresa() {
+                    fetch(`/graficos/linhas/${idEmpresa}`)
+                        .then(function (resposta) {
+                            if (resposta.ok) {
+                                resposta.json().then(function (dados) {
+                                    console.log(`Linhas da empresa: ${JSON.stringify(dados)}`);
+                                    linhasEmpresa = dados;
+                                    preencherSelectLinhas();
+                                    aplicarFiltros();
+                                });
+                            } else {
+                                console.error('Erro na API ao buscar as linhas');
+                                aplicarFiltros();
+                            }
+                        })
+                        .catch(function (erro) {
+                            console.error(`Erro ao buscar as linhas: ${erro.message}`);
+                            aplicarFiltros();
+                        });
+                }
+
+                // linhas do tipo escolhido (Municipal ou Intermunicipal)
+                function linhasDoTipoEscolhido() {
+                    const linhas = [];
+                    for (let i = 0; i < linhasEmpresa.length; i++) {
+                        if (linhasEmpresa[i].regiao == tipoLinhaEscolhido) {
+                            linhas.push(linhasEmpresa[i]);
+                        }
+                    }
+                    return linhas;
+                }
+
+                // select "Linha" do topo: "Todas as linhas" + cada linha do tipo escolhido
+                function preencherSelectLinhas() {
+                    const linhas = linhasDoTipoEscolhido();
+                    let opcoes = '<option value="">Todas as linhas</option>';
+
+                    for (let i = 0; i < linhas.length; i++) {
+                        opcoes += `<option value="${linhas[i].id_linha}">Linha ${linhas[i].codigo}</option>`;
+                    }
+
+                    document.getElementById('filtro_linha').innerHTML = opcoes;
+                }
+
+                // botões Municipal / Intermunicipal
+                function escolherTipoLinha(tipo) {
+                    if (tipo == tipoLinhaEscolhido) {
+                        return;
+                    }
+
+                    tipoLinhaEscolhido = tipo;
+                    document.getElementById('tipo_municipal').classList.toggle('ativo', tipo == 'Municipal');
+                    document.getElementById('tipo_intermunicipal').classList.toggle('ativo', tipo == 'Intermunicipal');
+
+                    // a linha escolhida pode ser do outro tipo: volta para "Todas as linhas"
+                    preencherSelectLinhas();
+                    aplicarFiltros();
+                }
+
+                // valores escolhidos nos filtros
+                function lerFiltros() {
+                    return {
+                        dias: Number(document.getElementById('filtro_periodo').value),
+                        regiao: tipoLinhaEscolhido,
+                        idLinha: document.getElementById('filtro_linha').value // '' = todas as linhas
+                    };
+                }
+
+                // parte da URL com os filtros, lida pelo filtros.js da API
+                function montarParametrosFiltros() {
+                    const filtros = lerFiltros();
+                    return `?dias=${filtros.dias}&regiao=${filtros.regiao}&linha=${filtros.idLinha}`;
+                }
+
+                function textoPeriodo() {
+                    return textosPeriodo[lerFiltros().dias];
+                }
+
+                // chamada ao abrir a página e sempre que um filtro muda: recarrega a dashboard toda
+                function aplicarFiltros() {
+                    versaoFiltros++;
+
+                    const textos = textoPeriodo();
+                    document.getElementById('selo_indicadores').innerHTML = textos.seloIndicadores;
+                    document.getElementById('selo_remanejamento').innerHTML = textos.seloCurto;
+                    document.getElementById('selo_padrao_semanal').innerHTML = textos.seloCurto;
+
+                    buscarGraficoRemanejamento(); // também calcula a KPI 1
                     buscarKpiLinhasForaFaixa();
                     buscarKpiAlertas();
+                    exibirMonitoramento(); // usa os últimos dados recebidos, não precisa buscar de novo
+                    preencherSelectPadraoSemanal();
+                }
+
+                // ===== KPIs =====
+
+                // volta o card para o estado inicial antes de mostrar os dados de um novo filtro
+                function limparKpi(idValor, idDetalhe, idComparativo) {
+                    document.getElementById(idValor).innerHTML = '...';
+                    if (idDetalhe != undefined) {
+                        document.getElementById(idDetalhe).innerHTML = '';
+                    }
+                    document.getElementById(idComparativo).innerHTML = '';
+                    document.getElementById(idComparativo).className = 'kpi-comparativo';
                 }
 
                 // as VIEWs devolvem uma linha por período: separa a do período atual e a do anterior
@@ -376,53 +533,40 @@
                 }
 
                 // KPI 1: oportunidades de remanejamento
-                function buscarKpiRemanejamento() {
-                    fetch(`/kpis/remanejamento/${idEmpresa}`)
-                        .then(function (resposta) {
-                            if (resposta.ok) {
-                                resposta.json().then(function (dados) {
-                                    console.log(`KPI remanejamento: ${JSON.stringify(dados)}`);
-                                    exibirKpiRemanejamento(dados);
-                                });
-                            } else {
-                                console.error('Erro na API ao buscar a KPI de remanejamento');
-                                mostrarErroKpi('kpi_remanejamento', 'kpi_remanejamento_comparativo');
-                            }
-                        })
-                        .catch(function (erro) {
-                            console.error(`Erro ao buscar a KPI de remanejamento: ${erro.message}`);
-                            mostrarErroKpi('kpi_remanejamento', 'kpi_remanejamento_comparativo');
-                        });
-                }
-
-                function exibirKpiRemanejamento(dados) {
-                    const periodos = separarPeriodos(dados);
-
-                    // período sem linha na VIEW = nenhuma oportunidade identificada
+                // calculada com os mesmos pares da tabela de oportunidades (rota /graficos/remanejamento),
+                // assim o número do card sempre bate com a tabela, inclusive com uma linha escolhida
+                function exibirKpiRemanejamento(paresAtuais, paresAnteriores, temPeriodoAnterior) {
                     // cada par origem → destino é uma linha da tabela de oportunidades
-                    let qtdAtual = 0;
+                    const qtdAtual = paresAtuais.length;
                     let qtdPrioritarias = 0;
 
-                    if (periodos.atual != undefined) {
-                        qtdAtual = Number(periodos.atual.qtd_pares);
-                        qtdPrioritarias = Number(periodos.atual.qtd_prioritarias);
+                    for (let i = 0; i < paresAtuais.length; i++) {
+                        if (ehPrioritaria(paresAtuais[i])) {
+                            qtdPrioritarias++;
+                        }
                     }
 
                     document.getElementById('kpi_remanejamento').innerHTML = qtdAtual;
-                    // singular quando é só uma ("1 prioritária")
+
+                    // singular quando é só uma ("1 oportunidade · 1 prioritária")
+                    let textoOportunidades = 'oportunidades';
+                    if (qtdAtual == 1) {
+                        textoOportunidades = 'oportunidade';
+                    }
                     let textoPrioritarias = 'prioritárias';
                     if (qtdPrioritarias == 1) {
                         textoPrioritarias = 'prioritária';
                     }
-                    document.getElementById('kpi_remanejamento_detalhe').innerHTML = `${qtdPrioritarias} ${textoPrioritarias}`;
+                    document.getElementById('kpi_remanejamento_detalhe').innerHTML =
+                        `${qtdAtual} ${textoOportunidades} · ${qtdPrioritarias} ${textoPrioritarias}`;
 
-                    // mesmo aviso das outras KPIs quando o período anterior não veio da VIEW
-                    if (periodos.anterior == undefined) {
+                    // mesmo aviso das outras KPIs quando não há dados do período anterior
+                    if (!temPeriodoAnterior) {
                         document.getElementById('kpi_remanejamento_comparativo').innerHTML = 'Sem dados do período anterior';
                         return;
                     }
 
-                    const qtdAnterior = Number(periodos.anterior.qtd_pares);
+                    const qtdAnterior = paresAnteriores.length;
 
                     // "+" quando aumentou e "−" (sinal de menos do protótipo, não o hífen) quando diminuiu
                     const diferenca = qtdAtual - qtdAnterior;
@@ -438,10 +582,16 @@
 
                 // KPI 2: linhas fora da faixa adequada
                 function buscarKpiLinhasForaFaixa() {
-                    fetch(`/kpis/linhas-fora-faixa/${idEmpresa}`)
+                    const versao = versaoFiltros;
+                    limparKpi('kpi_fora_faixa', 'kpi_fora_faixa_detalhe', 'kpi_fora_faixa_comparativo');
+
+                    fetch(`/kpis/linhas-fora-faixa/${idEmpresa}${montarParametrosFiltros()}`)
                         .then(function (resposta) {
                             if (resposta.ok) {
                                 resposta.json().then(function (dados) {
+                                    if (versao != versaoFiltros) {
+                                        return; // resposta de um filtro antigo
+                                    }
                                     console.log(`KPI linhas fora da faixa: ${JSON.stringify(dados)}`);
                                     exibirKpiLinhasForaFaixa(dados);
                                 });
@@ -462,7 +612,7 @@
                     // sem linhas no período atual não dá para calcular a porcentagem
                     if (periodos.atual == undefined) {
                         document.getElementById('kpi_fora_faixa').innerHTML = '--';
-                        document.getElementById('kpi_fora_faixa_detalhe').innerHTML = 'Sem dados nas últimas 4 semanas';
+                        document.getElementById('kpi_fora_faixa_detalhe').innerHTML = `Sem dados ${textoPeriodo().semDados}`;
                         return;
                     }
 
@@ -484,10 +634,16 @@
 
                 // KPI 3: comparativo histórico de alertas
                 function buscarKpiAlertas() {
-                    fetch(`/kpis/alertas/${idEmpresa}`)
+                    const versao = versaoFiltros;
+                    limparKpi('kpi_alertas', 'kpi_alertas_detalhe', 'kpi_alertas_comparativo');
+
+                    fetch(`/kpis/alertas/${idEmpresa}${montarParametrosFiltros()}`)
                         .then(function (resposta) {
                             if (resposta.ok) {
                                 resposta.json().then(function (dados) {
+                                    if (versao != versaoFiltros) {
+                                        return; // resposta de um filtro antigo
+                                    }
                                     console.log(`KPI alertas: ${JSON.stringify(dados)}`);
                                     exibirKpiAlertas(dados);
                                 });
@@ -508,7 +664,7 @@
                     // sem viagens no período atual não dá para calcular a porcentagem
                     if (periodos.atual == undefined) {
                         document.getElementById('kpi_alertas').innerHTML = '--';
-                        document.getElementById('kpi_alertas_comparativo').innerHTML = 'Sem dados nas últimas 4 semanas';
+                        document.getElementById('kpi_alertas_comparativo').innerHTML = `Sem dados ${textoPeriodo().semDados}`;
                         return;
                     }
 
@@ -517,6 +673,7 @@
                     const percAlertasAtual = calcularPercentual(qtdAlertasAtual, totalViagensAtual);
 
                     document.getElementById('kpi_alertas').innerHTML = `${percAlertasAtual.toFixed(0)}%`;
+                    document.getElementById('kpi_alertas_detalhe').innerHTML = `${qtdAlertasAtual} de ${totalViagensAtual} viagens`;
 
                     if (periodos.anterior == undefined) {
                         document.getElementById('kpi_alertas_comparativo').innerHTML = 'Sem dados do período anterior';
@@ -529,7 +686,8 @@
 
                 // ===== GRÁFICO 1: oportunidades de remanejamento (rota /graficos/remanejamento) =====
 
-                // pares origem → destino montados com os dados da API (usados pela ordenação sem buscar de novo)
+                // pares origem → destino do período atual que passaram nos filtros
+                // (usados pelo filtro de prioridade da tabela sem buscar de novo)
                 let paresRemanejamento = [];
 
                 // classifica a ocupação nas faixas da legenda do protótipo (também será usada no monitoramento)
@@ -544,40 +702,62 @@
                     return 'baixa';
                 }
 
-                // chamada no onload do body
-                function buscarGraficoRemanejamento() {
-                    // sem empresa na sessão o buscarKpis() já manda para o login
-                    if (idEmpresa == undefined) {
-                        return;
-                    }
+                // origem abaixo de 50% é prioridade; a partir de 50% o gestor avalia
+                function ehPrioritaria(par) {
+                    return Number(par.origem.ocupacao) < 50;
+                }
 
-                    fetch(`/graficos/remanejamento/${idEmpresa}`)
+                // chamada pelo aplicarFiltros()
+                function buscarGraficoRemanejamento() {
+                    const versao = versaoFiltros;
+                    limparKpi('kpi_remanejamento', 'kpi_remanejamento_detalhe', 'kpi_remanejamento_comparativo');
+                    mostrarMensagemRemanejamento('Carregando...');
+
+                    fetch(`/graficos/remanejamento/${idEmpresa}${montarParametrosFiltros()}`)
                         .then(function (resposta) {
                             if (resposta.ok) {
                                 resposta.json().then(function (dados) {
+                                    if (versao != versaoFiltros) {
+                                        return; // resposta de um filtro antigo
+                                    }
                                     console.log(`Gráfico remanejamento: ${JSON.stringify(dados)}`);
-                                    montarParesRemanejamento(dados);
+
+                                    // os pares são montados com todas as linhas da empresa e depois
+                                    // ficam só os que envolvem o tipo de linha / a linha escolhidos
+                                    paresRemanejamento = filtrarPares(montarParesRemanejamento(dados, 'atual'));
+                                    const paresAnteriores = filtrarPares(montarParesRemanejamento(dados, 'anterior'));
+
+                                    let temPeriodoAnterior = false;
+                                    for (let i = 0; i < dados.length; i++) {
+                                        if (dados[i].periodo == 'anterior') {
+                                            temPeriodoAnterior = true;
+                                        }
+                                    }
+
+                                    exibirKpiRemanejamento(paresRemanejamento, paresAnteriores, temPeriodoAnterior);
                                     exibirTabelaRemanejamento();
                                 });
                             } else {
                                 console.error('Erro na API ao buscar o gráfico de remanejamento');
+                                mostrarErroKpi('kpi_remanejamento', 'kpi_remanejamento_comparativo');
                                 mostrarMensagemRemanejamento('Erro ao carregar. Verifique se a API está rodando.');
                             }
                         })
                         .catch(function (erro) {
                             console.error(`Erro ao buscar o gráfico de remanejamento: ${erro.message}`);
+                            mostrarErroKpi('kpi_remanejamento', 'kpi_remanejamento_comparativo');
                             mostrarMensagemRemanejamento('Erro ao carregar. Verifique se a API está rodando.');
                         });
                 }
 
                 // junta a origem menos ocupada com o destino mais lotado, a 2ª com o 2º, e assim por diante
-                function montarParesRemanejamento(dados) {
+                function montarParesRemanejamento(dados, periodo) {
                     const origens = [];
                     const destinos = [];
 
                     // a API já devolve ordenado da menor para a maior ocupação
                     for (let i = 0; i < dados.length; i++) {
-                        if (dados[i].periodo == 'atual') {
+                        if (dados[i].periodo == periodo) {
                             if (dados[i].papel == 'Origem') {
                                 origens.push(dados[i]);
                             } else {
@@ -589,13 +769,37 @@
                     // destinos do mais lotado para o menos lotado
                     destinos.reverse();
 
-                    paresRemanejamento = [];
+                    const pares = [];
                     for (let i = 0; i < origens.length && i < destinos.length; i++) {
-                        paresRemanejamento.push({
+                        pares.push({
                             origem: origens[i],
                             destino: destinos[i]
                         });
                     }
+                    return pares;
+                }
+
+                // deixa só os pares em que o tipo de linha (ou a linha, se escolhida) aparece como origem ou destino
+                function filtrarPares(pares) {
+                    const filtros = lerFiltros();
+                    const filtrados = [];
+
+                    for (let i = 0; i < pares.length; i++) {
+                        const origem = pares[i].origem;
+                        const destino = pares[i].destino;
+
+                        let passou = origem.regiao == filtros.regiao || destino.regiao == filtros.regiao;
+
+                        if (filtros.idLinha != '') {
+                            passou = origem.id_linha == filtros.idLinha || destino.id_linha == filtros.idLinha;
+                        }
+
+                        if (passou) {
+                            filtrados.push(pares[i]);
+                        }
+                    }
+
+                    return filtrados;
                 }
 
                 function mostrarMensagemRemanejamento(texto) {
@@ -619,21 +823,38 @@
                         </div>`;
                 }
 
-                // chamada ao carregar os dados e quando muda a ordenação
+                // chamada ao carregar os dados e quando muda o filtro de prioridade da tabela
                 function exibirTabelaRemanejamento() {
                     if (paresRemanejamento.length == 0) {
-                        mostrarMensagemRemanejamento('Nenhuma oportunidade de remanejamento nas últimas 4 semanas.');
+                        mostrarMensagemRemanejamento(`Nenhuma oportunidade de remanejamento ${textoPeriodo().semDados}.`);
                         return;
                     }
 
-                    // ordena uma cópia conforme a opção escolhida
-                    const ordem = document.getElementById('ordem_remanejamento').value;
-                    const pares = paresRemanejamento.slice();
+                    // filtro da tabela: todas, só as prioritárias ou só as que o gestor deve avaliar
+                    const filtroPrioridade = document.getElementById('filtro_prioridade').value;
+                    const pares = [];
 
-                    pares.sort(function (a, b) {
-                        if (ordem == 'destino') {
-                            return Number(b.destino.ocupacao) - Number(a.destino.ocupacao);
+                    for (let i = 0; i < paresRemanejamento.length; i++) {
+                        const prioritaria = ehPrioritaria(paresRemanejamento[i]);
+
+                        if (filtroPrioridade == 'todas'
+                            || (filtroPrioridade == 'prioritaria' && prioritaria)
+                            || (filtroPrioridade == 'avaliar' && !prioritaria)) {
+                            pares.push(paresRemanejamento[i]);
                         }
+                    }
+
+                    if (pares.length == 0) {
+                        if (filtroPrioridade == 'prioritaria') {
+                            mostrarMensagemRemanejamento('Nenhuma oportunidade prioritária com os filtros escolhidos.');
+                        } else {
+                            mostrarMensagemRemanejamento('Nenhuma oportunidade para avaliar com os filtros escolhidos.');
+                        }
+                        return;
+                    }
+
+                    // da origem menos ocupada para a mais ocupada
+                    pares.sort(function (a, b) {
                         return Number(a.origem.ocupacao) - Number(b.origem.ocupacao);
                     });
 
@@ -645,9 +866,8 @@
                         const ocupacaoDestino = Number(pares[i].destino.ocupacao);
                         const ocupacaoDestinoSimulada = Number(pares[i].destino.ocupacao_mais_1);
 
-                        // origem abaixo de 50% é prioridade; a partir de 50% o gestor avalia
                         let prioridade = '<span class="janela">Prioritária</span>';
-                        if (ocupacaoOrigem >= 50) {
+                        if (!ehPrioritaria(pares[i])) {
                             prioridade = '<span class="janela janela_avaliar">Avaliar</span>';
                         }
 
@@ -687,10 +907,13 @@
                     alta: '▲ Alta ocupação'
                 };
 
+                // últimos dados recebidos da API: quando um filtro muda, a tabela é montada de novo com eles
+                let dadosMonitoramento = undefined;
+
                 // chamada no onload do body: busca agora e repete a cada 5 segundos,
                 // assim os registros que a API do Arduino grava aparecem sem precisar dar F5
                 function iniciarMonitoramento() {
-                    // sem empresa na sessão o buscarKpis() já manda para o login
+                    // sem empresa na sessão o iniciarDashboard() já manda para o login
                     if (idEmpresa == undefined) {
                         return;
                     }
@@ -705,7 +928,8 @@
                             if (resposta.ok) {
                                 resposta.json().then(function (dados) {
                                     console.log(`Monitoramento da frota: ${JSON.stringify(dados)}`);
-                                    exibirMonitoramento(dados);
+                                    dadosMonitoramento = dados;
+                                    exibirMonitoramento();
                                 });
                             } else {
                                 console.error('Erro na API ao buscar o monitoramento da frota');
@@ -742,7 +966,29 @@
                     return 'offline';
                 }
 
-                function exibirMonitoramento(dados) {
+                // só os ônibus do tipo de linha (e da linha, se escolhida) dos filtros
+                function filtrarMonitoramento(todos) {
+                    const filtros = lerFiltros();
+                    const filtrados = [];
+
+                    for (let i = 0; i < todos.length; i++) {
+                        if (todos[i].regiao == filtros.regiao
+                            && (filtros.idLinha == '' || todos[i].id_linha == filtros.idLinha)) {
+                            filtrados.push(todos[i]);
+                        }
+                    }
+
+                    return filtrados;
+                }
+
+                // chamada quando chegam dados novos da API e quando um filtro muda
+                function exibirMonitoramento() {
+                    // os dados ainda não chegaram da API
+                    if (dadosMonitoramento == undefined) {
+                        return;
+                    }
+
+                    const dados = filtrarMonitoramento(dadosMonitoramento);
                     const agora = new Date();
                     const contagem = { baixa: 0, adequada: 0, atencao: 0, alta: 0 };
                     let qtdSensoresAtivos = 0;
@@ -809,7 +1055,7 @@
                     }
 
                     if (dados.length == 0) {
-                        mostrarMensagemMonitoramento('Nenhum ônibus em viagem agora.');
+                        mostrarMensagemMonitoramento('Nenhum ônibus em viagem agora com os filtros escolhidos.');
                         return;
                     }
 
@@ -818,63 +1064,60 @@
 
                 // ===== GRÁFICO 3: padrão semanal de ocupação (rotas /graficos/linhas e /graficos/padrao-semanal) =====
 
-                // linhas da empresa vindas da API (guardadas para saber a região da linha escolhida)
-                let linhasPadraoSemanal = [];
+                // chamada pelo aplicarFiltros(): o select do gráfico mostra só as linhas do tipo escolhido
+                // e, se uma linha foi escolhida no filtro do topo, o gráfico já abre nela
+                function preencherSelectPadraoSemanal() {
+                    const select = document.getElementById('linha_padrao_semanal');
+                    const linhas = linhasDoTipoEscolhido();
+                    const linhaDoFiltro = lerFiltros().idLinha;
+                    const linhaAnterior = select.value;
 
-                // chamada no onload do body: preenche o select de linhas
-                function buscarLinhasPadraoSemanal() {
-                    // sem empresa na sessão o buscarKpis() já manda para o login
-                    if (idEmpresa == undefined) {
-                        return;
-                    }
-
-                    fetch(`/graficos/linhas/${idEmpresa}`)
-                        .then(function (resposta) {
-                            if (resposta.ok) {
-                                resposta.json().then(function (dados) {
-                                    console.log(`Linhas do padrão semanal: ${JSON.stringify(dados)}`);
-                                    exibirLinhasPadraoSemanal(dados);
-                                });
-                            } else {
-                                console.error('Erro na API ao buscar as linhas');
-                                mostrarMensagemPadraoSemanal('Erro ao carregar. Verifique se a API está rodando.');
-                            }
-                        })
-                        .catch(function (erro) {
-                            console.error(`Erro ao buscar as linhas: ${erro.message}`);
-                            mostrarMensagemPadraoSemanal('Erro ao carregar. Verifique se a API está rodando.');
-                        });
-                }
-
-                function exibirLinhasPadraoSemanal(dados) {
-                    linhasPadraoSemanal = dados;
-
-                    if (dados.length == 0) {
-                        document.getElementById('subtitulo_padrao_semanal').innerHTML = 'Nenhuma linha cadastrada.';
-                        mostrarMensagemPadraoSemanal('Nenhuma linha cadastrada.');
+                    if (linhas.length == 0) {
+                        select.innerHTML = '';
+                        document.getElementById('subtitulo_padrao_semanal').innerHTML = 'Nenhuma linha deste tipo cadastrada.';
+                        mostrarMensagemPadraoSemanal('Nenhuma linha deste tipo cadastrada.');
                         return;
                     }
 
                     let opcoes = '';
-                    for (let i = 0; i < dados.length; i++) {
-                        opcoes += `<option value="${dados[i].id_linha}">Linha ${dados[i].codigo}</option>`;
+                    for (let i = 0; i < linhas.length; i++) {
+                        opcoes += `<option value="${linhas[i].id_linha}">Linha ${linhas[i].codigo}</option>`;
+                    }
+                    select.innerHTML = opcoes;
+
+                    // prioridade: linha do filtro do topo > linha que já estava escolhida aqui > primeira da lista
+                    if (linhaDoFiltro != '') {
+                        select.value = linhaDoFiltro;
+                    } else if (linhaAnterior != '') {
+                        select.value = linhaAnterior;
+                    }
+                    if (select.value == '') {
+                        select.selectedIndex = 0;
                     }
 
-                    // o select já fica com a primeira linha escolhida, então já busca o gráfico dela
-                    document.getElementById('linha_padrao_semanal').innerHTML = opcoes;
                     buscarPadraoSemanal();
                 }
+
+                let ultimoPedidoPadraoSemanal = '';
 
                 // chamada ao carregar as linhas e quando muda a linha no select
                 function buscarPadraoSemanal() {
                     const idLinha = document.getElementById('linha_padrao_semanal').value;
+                    const dias = lerFiltros().dias;
+
+                    // guarda qual pedido é o mais novo, para ignorar respostas atrasadas
+                    const pedido = `${idLinha}-${dias}-${versaoFiltros}`;
+                    ultimoPedidoPadraoSemanal = pedido;
 
                     mostrarMensagemPadraoSemanal('Carregando...');
 
-                    fetch(`/graficos/padrao-semanal/${idEmpresa}/${idLinha}`)
+                    fetch(`/graficos/padrao-semanal/${idEmpresa}/${idLinha}?dias=${dias}`)
                         .then(function (resposta) {
                             if (resposta.ok) {
                                 resposta.json().then(function (dados) {
+                                    if (pedido != ultimoPedidoPadraoSemanal) {
+                                        return; // resposta de uma linha ou filtro antigo
+                                    }
                                     console.log(`Padrão semanal: ${JSON.stringify(dados)}`);
                                     exibirPadraoSemanal(dados, idLinha);
                                 });
@@ -930,15 +1173,15 @@
 
                     // subtítulo: quantidade de viagens e a região da linha escolhida
                     let regiao = '';
-                    for (let i = 0; i < linhasPadraoSemanal.length; i++) {
-                        if (linhasPadraoSemanal[i].id_linha == idLinha && linhasPadraoSemanal[i].regiao != null) {
-                            regiao = ` · linha ${linhasPadraoSemanal[i].regiao.toLowerCase()}`;
+                    for (let i = 0; i < linhasEmpresa.length; i++) {
+                        if (linhasEmpresa[i].id_linha == idLinha && linhasEmpresa[i].regiao != null) {
+                            regiao = ` · linha ${linhasEmpresa[i].regiao.toLowerCase()}`;
                         }
                     }
                     document.getElementById('subtitulo_padrao_semanal').innerHTML = `${qtdViagens} viagens analisadas${regiao}.`;
 
                     if (qtdViagens == 0) {
-                        mostrarMensagemPadraoSemanal('Nenhuma viagem desta linha nas últimas 4 semanas.');
+                        mostrarMensagemPadraoSemanal(`Nenhuma viagem desta linha ${textoPeriodo().semDados}.`);
                         return;
                     }
 
