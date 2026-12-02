@@ -352,15 +352,27 @@
                     // cada par origem → destino é uma linha da tabela de oportunidades
                     let qtdAtual = 0;
                     let qtdPrioritarias = 0;
-                    let qtdAnterior = 0;
 
                     if (periodos.atual != undefined) {
                         qtdAtual = Number(periodos.atual.qtd_pares);
                         qtdPrioritarias = Number(periodos.atual.qtd_prioritarias);
                     }
-                    if (periodos.anterior != undefined) {
-                        qtdAnterior = Number(periodos.anterior.qtd_pares);
+
+                    document.getElementById('kpi_remanejamento').innerHTML = qtdAtual;
+                    // singular quando é só uma ("1 prioritária")
+                    let textoPrioritarias = 'prioritárias';
+                    if (qtdPrioritarias == 1) {
+                        textoPrioritarias = 'prioritária';
                     }
+                    document.getElementById('kpi_remanejamento_detalhe').innerHTML = `${qtdPrioritarias} ${textoPrioritarias}`;
+
+                    // mesmo aviso das outras KPIs quando o período anterior não veio da VIEW
+                    if (periodos.anterior == undefined) {
+                        document.getElementById('kpi_remanejamento_comparativo').innerHTML = 'Sem dados do período anterior';
+                        return;
+                    }
+
+                    const qtdAnterior = Number(periodos.anterior.qtd_pares);
 
                     // "+" quando aumentou e "−" (sinal de menos do protótipo, não o hífen) quando diminuiu
                     const diferenca = qtdAtual - qtdAnterior;
@@ -371,8 +383,6 @@
                         sinal = '−';
                     }
 
-                    document.getElementById('kpi_remanejamento').innerHTML = qtdAtual;
-                    document.getElementById('kpi_remanejamento_detalhe').innerHTML = `${qtdPrioritarias} prioritárias`;
                     document.getElementById('kpi_remanejamento_comparativo').innerHTML = `${sinal}${Math.abs(diferenca)} vs. período anterior (${qtdAnterior})`;
                 }
 
