@@ -974,7 +974,13 @@
                         });
                 }
 
+                // últimas linhas desenhadas na tabela do monitoramento
+                var ultimaTabelaMonitoramento = '';
+
                 function mostrarMensagemMonitoramento(texto) {
+                    // a mensagem apaga a tabela, então a próxima busca precisa desenhar de novo
+                    ultimaTabelaMonitoramento = '';
+
                     document.getElementById('tabela_monitoramento').innerHTML = `
                         <tr>
                             <td colspan="8" class="mensagem_tabela">${texto}</td>
@@ -1051,7 +1057,7 @@
 
                         linhasTabela += `
                             <tr>
-                                <td class="veiculo">${onibus.placa}</td>
+                                <td class="veiculo"><button type="button" class="botao_veiculo" onclick="abrirModalVeiculo()">${onibus.placa}</button></td>
                                 <td>${onibus.linha}</td>
                                 <td>${onibus.passageiros}</td>
                                 <td>${onibus.capacidade}</td>
@@ -1092,7 +1098,11 @@
                         return;
                     }
 
-                    document.getElementById('tabela_monitoramento').innerHTML = linhasTabela;
+                    // só redesenha quando algo muda: se o botão da placa for trocado no meio do clique, o clique se perde
+                    if (linhasTabela != ultimaTabelaMonitoramento) {
+                        document.getElementById('tabela_monitoramento').innerHTML = linhasTabela;
+                        ultimaTabelaMonitoramento = linhasTabela;
+                    }
                 }
 
                 // ===== GRÁFICO 3: padrão semanal de ocupação (rotas /graficos/linhas e /graficos/padrao-semanal) =====
@@ -1253,9 +1263,101 @@
 
     </div>
 
+    <!-- MODAL DO VEÍCULO: abre ao clicar na placa, na tabela do monitoramento -->
+    <div id="fundo_modal" class="fundo_modal" onclick="clicarFundoModal(event)">
+        <div class="modal_veiculo" role="dialog" aria-modal="true" aria-label="Detalhes do veículo">
+            <div class="modal_cabecalho">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M4 6 2 7M10 6h4M22 7l-2-1M4 11h16M8 15h.01M16 15h.01M6 19v2M18 21v-2"></path>
+                    <rect width="16" height="16" x="4" y="3" rx="2"></rect>
+                </svg>
+                <span class="modal_logo">Data<b>Bus</b></span>
+                <button type="button" id="botao_fechar_modal" class="modal_fechar" aria-label="Fechar"
+                    onclick="fecharModalVeiculo()">&times;</button>
+            </div>
 
+            <div class="modal_corpo">
+                <h2>Detalhes do veículo</h2>
 
+                <div class="modal_identificacao">
+                    <span class="modal_icone_onibus">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 6 2 7M10 6h4M22 7l-2-1M4 11h16M8 15h.01M16 15h.01M6 19v2M18 21v-2"></path>
+                            <rect width="16" height="16" x="4" y="3" rx="2"></rect>
+                        </svg>
+                    </span>
+                    <div>
+                        <p id="modal_placa" class="modal_placa">--</p>
+                        <p class="modal_linha">Linha <span id="modal_linha">--</span></p>
+                    </div>
+                    <span id="modal_status" class="modal_status">--</span>
+                </div>
 
+                <div class="modal_movimentacao">
+                    <p class="modal_movimentacao_titulo"><b>Movimentação de passageiros</b> (tempo real)</p>
 
+                    <div class="modal_numeros">
+                        <div class="modal_numero">
+                            <p><span class="seta_entrada">&uarr;</span> Entrada</p>
+                            <strong id="modal_entradas">--</strong>
+                        </div>
+                        <div class="modal_numero">
+                            <p><span class="seta_saida">&darr;</span> Saída</p>
+                            <strong id="modal_saidas">--</strong>
+                        </div>
+                        <div class="modal_ocupacao">
+                            <p>Ocupação atual</p>
+                            <strong id="modal_ocupacao">--</strong>
+                            <span><span id="modal_passageiros">--</span> de <span id="modal_capacidade">--</span></span>
+                        </div>
+                    </div>
+
+                    <div class="modal_barra">
+                        <div id="modal_barra_preenchida" class="modal_barra_preenchida"></div>
+                    </div>
+                </div>
+
+                <div class="modal_rodape">
+                    <span class="modal_atualizacao">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 6v6l4 2"></path>
+                        </svg>
+                        Última atualização: <span id="modal_hora">--</span>
+                    </span>
+                    <span class="modal_tempo_real">● Em tempo real</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== MODAL DO VEÍCULO =====
+
+        function abrirModalVeiculo() {
+            document.getElementById('fundo_modal').style.display = 'flex';
+            document.getElementById('botao_fechar_modal').focus();
+        }
+
+        function fecharModalVeiculo() {
+            document.getElementById('fundo_modal').style.display = 'none';
+        }
+
+        // fecha só quando o clique é no fundo escuro, não dentro do modal
+        function clicarFundoModal(evento) {
+            if (evento.target.id == 'fundo_modal') {
+                fecharModalVeiculo();
+            }
+        }
+
+        document.addEventListener('keydown', function (evento) {
+            if (evento.key == 'Escape') {
+                fecharModalVeiculo();
+            }
+        });
+    </script>
 
 </body>

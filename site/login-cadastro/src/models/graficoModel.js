@@ -41,6 +41,8 @@ function buscarMonitoramento(idEmpresa) {
                         linha.regiao,
                         linha.codigo AS linha,
                         onibus.capacidade_maxima AS capacidade,
+                        SUM(registro_sensor.movimento_entrada) AS entradas,
+                        SUM(COALESCE(registro_sensor.movimento_saida, 0)) AS saidas,
                         SUM(registro_sensor.movimento_entrada) - SUM(COALESCE(registro_sensor.movimento_saida, 0)) AS passageiros,
                         ROUND((SUM(registro_sensor.movimento_entrada) - SUM(COALESCE(registro_sensor.movimento_saida, 0)))
                               / onibus.capacidade_maxima * 100) AS ocupacao,

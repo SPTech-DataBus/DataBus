@@ -1390,6 +1390,25 @@ button:hover {
     font-weight: 700;
 }
 
+/* placa clicável: mesma aparência do texto, com destaque ao passar o mouse */
+.monitoramento_frota .botao_veiculo {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 4px 6px;
+    margin: -5px -7px; /* compensa o padding e a borda para a tabela não mudar de tamanho */
+    cursor: pointer;
+}
+
+.monitoramento_frota .botao_veiculo:hover,
+.monitoramento_frota .botao_veiculo:focus-visible {
+    color: #0052A5;
+    background-color: #E8F0FB;
+    border-color: #0052A5;
+}
+
 .monitoramento_frota .ocupacao {
     display: flex;
     align-items: center;
@@ -1719,4 +1738,227 @@ button:hover {
     .kpis {
         grid-template-columns: 1fr;
     }
+}
+
+/* MODAL DO VEÍCULO */
+.fundo_modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    padding: 16px;
+    overflow-y: auto;
+    background-color: rgba(10, 25, 47, 0.55);
+}
+
+.modal_veiculo {
+    width: 100%;
+    max-width: 480px;
+    margin: auto;
+    border-radius: 10px;
+    overflow: hidden;
+    color: #163B57;
+    background-color: #FFF;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+
+.modal_cabecalho {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 20px;
+    color: #FFF;
+    background-color: #0B2A55;
+    border-bottom: 3px solid #FFC329;
+}
+
+.modal_cabecalho svg {
+    width: 28px;
+    height: 28px;
+}
+
+.modal_logo {
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.modal_logo b {
+    color: #FFC329;
+}
+
+/* o style.css tem um estilo geral para button: aqui o X volta a ser só o símbolo */
+.modal_veiculo .modal_fechar {
+    width: auto;
+    margin: 0 0 0 auto;
+    padding: 0 4px;
+    font-size: 28px;
+    font-weight: 400;
+    line-height: 1;
+    color: #FFF;
+    background: none;
+    cursor: pointer;
+}
+
+.modal_corpo {
+    padding: 20px;
+}
+
+.modal_corpo h2 {
+    font-size: 18px;
+    margin-bottom: 14px;
+}
+
+.modal_identificacao {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.modal_icone_onibus {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 64px;
+    height: 60px;
+    border-radius: 10px;
+    background-color: #EAF0F8;
+}
+
+.modal_icone_onibus svg {
+    width: 34px;
+    height: 34px;
+}
+
+.modal_placa {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.modal_linha {
+    font-size: 15px;
+    margin-top: 2px;
+}
+
+.modal_status {
+    margin-left: auto;
+    padding: 7px 14px;
+    border-radius: 16px;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.modal_movimentacao {
+    padding: 14px;
+    border: 1px solid #E1E6EE;
+    border-radius: 10px;
+}
+
+.modal_movimentacao_titulo {
+    font-size: 14px;
+    color: #6F7780;
+    margin-bottom: 14px;
+}
+
+.modal_movimentacao_titulo b {
+    color: #163B57;
+}
+
+.modal_numeros {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.35fr;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.modal_numero,
+.modal_ocupacao {
+    text-align: center;
+    padding: 10px 6px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.modal_numero {
+    border: 1px solid #E1E6EE;
+}
+
+.modal_numero strong {
+    display: block;
+    font-size: 24px;
+    margin-top: 8px;
+}
+
+.seta_entrada,
+.seta_saida {
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.seta_entrada {
+    color: #15894F;
+}
+
+.seta_saida {
+    color: #D62F2F;
+}
+
+.modal_ocupacao {
+    background-color: #EEF2F8;
+}
+
+.modal_ocupacao p {
+    font-weight: 700;
+}
+
+.modal_ocupacao strong {
+    display: block;
+    font-size: 32px;
+    font-weight: 800;
+    color: #0F4C4C;
+}
+
+.modal_barra {
+    height: 16px;
+    border-radius: 8px;
+    overflow: hidden;
+    background-color: #E1E6EE;
+}
+
+.modal_barra_preenchida {
+    width: 0;
+    height: 100%;
+    border-radius: 8px;
+}
+
+.modal_rodape {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.modal_atualizacao {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #6F7780;
+}
+
+.modal_atualizacao svg {
+    width: 20px;
+    height: 20px;
+}
+
+.modal_tempo_real {
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #15894F;
+    background-color: #E3F4EA;
 }
