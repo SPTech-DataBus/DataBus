@@ -86,6 +86,7 @@
                         <span>linhas identificadas</span>
                     </div>
 
+                    <p class="kpi-detalhe" id="kpi_remanejamento_detalhe"></p>
                     <span class="kpi-comparativo" id="kpi_remanejamento_comparativo"></span>
                 </div>
 
@@ -346,15 +347,18 @@
                 function exibirKpiRemanejamento(dados) {
                     const periodos = separarPeriodos(dados);
 
-                    // período sem linha na VIEW = nenhuma linha identificada
+                    // período sem linha na VIEW = nenhuma oportunidade identificada
+                    // cada par origem → destino é uma linha da tabela de oportunidades
                     let qtdAtual = 0;
+                    let qtdPrioritarias = 0;
                     let qtdAnterior = 0;
 
                     if (periodos.atual != undefined) {
-                        qtdAtual = Number(periodos.atual.qtd_linhas);
+                        qtdAtual = Number(periodos.atual.qtd_pares);
+                        qtdPrioritarias = Number(periodos.atual.qtd_prioritarias);
                     }
                     if (periodos.anterior != undefined) {
-                        qtdAnterior = Number(periodos.anterior.qtd_linhas);
+                        qtdAnterior = Number(periodos.anterior.qtd_pares);
                     }
 
                     // o número negativo já vem com "-", então só coloca o "+" quando aumentou
@@ -365,6 +369,7 @@
                     }
 
                     document.getElementById('kpi_remanejamento').innerHTML = qtdAtual;
+                    document.getElementById('kpi_remanejamento_detalhe').innerHTML = `${qtdPrioritarias} prioritárias`;
                     document.getElementById('kpi_remanejamento_comparativo').innerHTML = `${sinal}${diferenca} vs. período anterior (${qtdAnterior})`;
                 }
 
