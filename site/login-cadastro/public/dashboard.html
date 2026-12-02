@@ -314,7 +314,8 @@
                     const textoAnterior = `vs. período anterior (${percAnterior.toFixed(0)}%)`;
 
                     if (diferenca < 0) {
-                        comparativo.innerHTML = `▼ ${diferenca} p.p. ${textoAnterior}`;
+                        // sinal de menos tipográfico (−), como no protótipo, no lugar do hífen
+                        comparativo.innerHTML = `▼ −${Math.abs(diferenca)} p.p. ${textoAnterior}`;
                         comparativo.classList.add('comparativo-bom');
                     } else if (diferenca > 0) {
                         comparativo.innerHTML = `▲ +${diferenca} p.p. ${textoAnterior}`;
@@ -361,16 +362,18 @@
                         qtdAnterior = Number(periodos.anterior.qtd_pares);
                     }
 
-                    // o número negativo já vem com "-", então só coloca o "+" quando aumentou
+                    // "+" quando aumentou e "−" (sinal de menos do protótipo, não o hífen) quando diminuiu
                     const diferenca = qtdAtual - qtdAnterior;
                     let sinal = '';
                     if (diferenca > 0) {
                         sinal = '+';
+                    } else if (diferenca < 0) {
+                        sinal = '−';
                     }
 
                     document.getElementById('kpi_remanejamento').innerHTML = qtdAtual;
                     document.getElementById('kpi_remanejamento_detalhe').innerHTML = `${qtdPrioritarias} prioritárias`;
-                    document.getElementById('kpi_remanejamento_comparativo').innerHTML = `${sinal}${diferenca} vs. período anterior (${qtdAnterior})`;
+                    document.getElementById('kpi_remanejamento_comparativo').innerHTML = `${sinal}${Math.abs(diferenca)} vs. período anterior (${qtdAnterior})`;
                 }
 
                 // KPI 2: linhas fora da faixa adequada
