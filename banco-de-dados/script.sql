@@ -19,11 +19,8 @@ CREATE TABLE usuario (
     fk_empresa INT NOT NULL,
     fk_adm INT NOT NULL,
     PRIMARY KEY (id_usuario, fk_empresa),
-    CONSTRAINT ch_tipo_perfil CHECK (tipo_perfil IN ('Administrador', 'Operador')),
     CONSTRAINT fk_usuario_empresa FOREIGN KEY (fk_empresa)
         REFERENCES empresa(id_empresa),
-    CONSTRAINT fk_usuario_adm FOREIGN KEY (fk_adm)
-        REFERENCES usuario(id_usuario)
 );
 
 CREATE TABLE linha (
