@@ -639,7 +639,7 @@ button:hover {
     font-size: 24px;
 }
 
-.dashboard-content > p {
+.dashboard-content>p {
     margin-top: 4px;
     font-size: 14px;
 }
@@ -657,9 +657,44 @@ button:hover {
     margin-bottom: 20px;
 }
 
+/*Menu da dashboard*/
+.dashboard-layout .dashboard {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    box-sizing: border-box;
+}
+
+.menu-inferior {
+    margin-top: auto;
+    padding: 20px;
+}
+
+.botao-sair {
+    width: 100%;
+    padding: 12px;
+    background-color: #D92D32;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.botao-sair:hover {
+    background-color: #A82025;
+}
+
 .kpis {
     display: grid;
-    grid-template-columns: repeat(3, 1fr); /* 3 KPIs lado a lado */
+    grid-template-columns: repeat(3, 1fr);
+    /* 3 KPIs lado a lado */
     gap: 16px;
 }
 
@@ -676,7 +711,8 @@ button:hover {
 }
 
 .kpi-titulo h4 {
-    flex: 1; /* ocupa o espaço do meio e empurra o (i) para a direita */
+    flex: 1;
+    /* ocupa o espaço do meio e empurra o (i) para a direita */
     color: #163B57;
     font-size: 14px;
 }
@@ -688,7 +724,8 @@ button:hover {
     width: 36px;
     height: 36px;
     min-width: 36px;
-    border-radius: 9px; /* quadrado com cantos arredondados, como no protótipo */
+    border-radius: 9px;
+    /* quadrado com cantos arredondados, como no protótipo */
 }
 
 .kpi-icone svg {
@@ -710,7 +747,8 @@ button:hover {
 }
 
 .kpi-tooltip {
-    display: none; /* só aparece ao passar o mouse no (i) */
+    display: none;
+    /* só aparece ao passar o mouse no (i) */
     position: absolute;
     top: 26px;
     right: 0;
@@ -771,14 +809,16 @@ button:hover {
     display: inline-block;
     padding: 4px 10px;
     border-radius: 6px;
-    background-color: #DCE8F8; /* azul: só informa, sem ser bom ou ruim */
+    background-color: #DCE8F8;
+    /* azul: só informa, sem ser bom ou ruim */
     color: #1F5FA8;
     font-size: 12px;
     font-weight: 700;
 }
 
 .kpi-comparativo:empty {
-    display: none; /* esconde o selo enquanto não tem texto */
+    display: none;
+    /* esconde o selo enquanto não tem texto */
 }
 
 .comparativo-bom {
@@ -855,7 +895,8 @@ button:hover {
 }
 
 .grafico-rosca-container {
-    position: relative; /* permite colocar o texto "42 linhas" por cima do gráfico */
+    position: relative;
+    /* permite colocar o texto "42 linhas" por cima do gráfico */
     width: 220px;
     height: 220px;
     min-width: 220px;
@@ -871,7 +912,8 @@ button:hover {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    pointer-events: none; /* deixa o mouse passar para o gráfico (tooltip continua funcionando) */
+    pointer-events: none;
+    /* deixa o mouse passar para o gráfico (tooltip continua funcionando) */
 }
 
 .total-no-centro h2 {
@@ -900,7 +942,8 @@ button:hover {
 }
 
 .legenda-nome {
-    flex: 1; /* empurra o número para a direita */
+    flex: 1;
+    /* empurra o número para a direita */
 }
 
 .bolinha {
@@ -944,7 +987,8 @@ button:hover {
 }
 
 .tabela_oportunidade_remanejamento .tabela {
-    overflow-x: auto; /* se a tela for pequena, a tabela ganha uma barra de rolagem */
+    overflow-x: auto;
+    /* se a tela for pequena, a tabela ganha uma barra de rolagem */
 }
 
 .tabela_oportunidade_remanejamento table {
@@ -959,7 +1003,8 @@ button:hover {
     color: #6b7280;
     text-align: left;
     padding: 10px 8px;
-    background-color: #f4f6f9; /* fundo cinza claro do cabeçalho, como no protótipo */
+    background-color: #f4f6f9;
+    /* fundo cinza claro do cabeçalho, como no protótipo */
 }
 
 .tabela_oportunidade_remanejamento td {
@@ -1179,11 +1224,13 @@ button:hover {
 }
 
 .tabela_oportunidade_remanejamento .cor_atencao_baixa {
-    color: #b8860b; /* atenção baixa: 70% a 75% */
+    color: #b8860b;
+    /* atenção baixa: 70% a 75% */
 }
 
 .tabela_oportunidade_remanejamento .cor_atencao_alta {
-    color: #f08c2b; /* atenção alta: acima de 100% até 105% */
+    color: #f08c2b;
+    /* atenção alta: acima de 100% até 105% */
 }
 
 .tabela_oportunidade_remanejamento .cor_alta {
@@ -1199,11 +1246,13 @@ button:hover {
 }
 
 .tabela_oportunidade_remanejamento .fundo_atencao_baixa {
-    background-color: #d4a20f; /* atenção baixa: 70% a 75% */
+    background-color: #d4a20f;
+    /* atenção baixa: 70% a 75% */
 }
 
 .tabela_oportunidade_remanejamento .fundo_atencao_alta {
-    background-color: #f08c2b; /* atenção alta: acima de 100% até 105% */
+    background-color: #f08c2b;
+    /* atenção alta: acima de 100% até 105% */
 }
 
 .tabela_oportunidade_remanejamento .fundo_alta {
@@ -1274,7 +1323,8 @@ button:hover {
 
 .monitoramento_frota .cabecalho_tabela {
     display: flex;
-    flex-wrap: wrap; /* em tela estreita os filtros descem */
+    flex-wrap: wrap;
+    /* em tela estreita os filtros descem */
     justify-content: space-between;
     align-items: flex-start;
     gap: 16px;
@@ -1317,9 +1367,12 @@ button:hover {
 }
 
 .monitoramento_frota .tabela {
-    overflow-x: auto; /* se a tela for pequena, a tabela ganha uma barra de rolagem */
-    overflow-y: auto; /* com mais ônibus, a lista rola aqui dentro em vez de esticar a página */
-    max-height: 277px; /* cabeçalho (36px) + 4 ônibus (56px cada) + barra de rolagem horizontal (17px) */
+    overflow-x: auto;
+    /* se a tela for pequena, a tabela ganha uma barra de rolagem */
+    overflow-y: auto;
+    /* com mais ônibus, a lista rola aqui dentro em vez de esticar a página */
+    max-height: 277px;
+    /* cabeçalho (36px) + 4 ônibus (56px cada) + barra de rolagem horizontal (17px) */
 }
 
 .monitoramento_frota table {
@@ -1335,7 +1388,8 @@ button:hover {
     text-align: left;
     padding: 10px 8px;
     background-color: #f4f6f9;
-    position: sticky; /* o cabeçalho fica parado enquanto a lista rola */
+    position: sticky;
+    /* o cabeçalho fica parado enquanto a lista rola */
     top: 0;
     z-index: 1;
 }
@@ -1446,11 +1500,13 @@ button:hover {
 }
 
 .monitoramento_frota .fundo_atencao_baixa {
-    background-color: #d4a20f; /* atenção baixa: 70% a 75% */
+    background-color: #d4a20f;
+    /* atenção baixa: 70% a 75% */
 }
 
 .monitoramento_frota .fundo_atencao_alta {
-    background-color: #f08c2b; /* atenção alta: acima de 100% até 105% */
+    background-color: #f08c2b;
+    /* atenção alta: acima de 100% até 105% */
 }
 
 .monitoramento_frota .fundo_alta {
@@ -1523,7 +1579,8 @@ button:hover {
 }
 
 .padrao_semanal .tabela {
-    overflow-x: auto; /* se a tela for pequena, a tabela ganha uma barra de rolagem */
+    overflow-x: auto;
+    /* se a tela for pequena, a tabela ganha uma barra de rolagem */
 }
 
 /* separate + border-spacing deixa um espaço entre os quadradinhos, como no protótipo */
@@ -1582,7 +1639,7 @@ button:hover {
     font-size: 12px;
 }
 
-.padrao_semanal .legenda > span {
+.padrao_semanal .legenda>span {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -1604,11 +1661,13 @@ button:hover {
 }
 
 .padrao_semanal .fundo_atencao_baixa {
-    background-color: #d4a20f; /* atenção baixa: 70% a 75% */
+    background-color: #d4a20f;
+    /* atenção baixa: 70% a 75% */
 }
 
 .padrao_semanal .fundo_atencao_alta {
-    background-color: #f08c2b; /* atenção alta: acima de 100% até 105% */
+    background-color: #f08c2b;
+    /* atenção alta: acima de 100% até 105% */
 }
 
 .padrao_semanal .fundo_alta {
