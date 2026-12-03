@@ -28,7 +28,6 @@
             <nav class="menu-dashboard">
                 <hr>
                 <a class="botao_azul" href="dashboard.html">Dashboard</a>
-                <a href="usuarios.html">Usuários</a>
                 <hr>
                 <a href="#" onclick="limparSessao(); return false;">Sair</a>
             </nav>
@@ -186,7 +185,8 @@
 
                     <p class="kpi-detalhe" id="kpi_alertas_detalhe"></p>
 
-                    <span class="kpi-comparativo" id="kpi_alertas_comparativo"></span>                </div>
+                    <span class="kpi-comparativo" id="kpi_alertas_comparativo"></span>
+                </div>
             </div>
 
             <!-- GRÁFICO 1: as linhas da tabela são montadas pelo JS com os dados da API (rota /graficos/remanejamento) -->
@@ -274,11 +274,16 @@
                         <span class="contador">Monitorados <b id="qtd_monitorados">0</b></span>
                         <!-- faixas: baixa < 70% · atenção baixa 70% a 75% · adequada acima de 75% até 100%
                              · atenção alta acima de 100% até 105% · alta acima de 105% -->
-                        <span class="contador"><span class="quadrado fundo_baixa"></span> Baixa <b id="qtd_baixa">0</b></span>
-                        <span class="contador"><span class="quadrado fundo_atencao_baixa"></span> Atenção baixa <b id="qtd_atencao_baixa">0</b></span>
-                        <span class="contador"><span class="quadrado fundo_adequada"></span> Adequada <b id="qtd_adequada">0</b></span>
-                        <span class="contador"><span class="quadrado fundo_atencao_alta"></span> Atenção alta <b id="qtd_atencao_alta">0</b></span>
-                        <span class="contador"><span class="quadrado fundo_alta"></span> Alta <b id="qtd_alta">0</b></span>
+                        <span class="contador"><span class="quadrado fundo_baixa"></span> Baixa <b
+                                id="qtd_baixa">0</b></span>
+                        <span class="contador"><span class="quadrado fundo_atencao_baixa"></span> Atenção baixa <b
+                                id="qtd_atencao_baixa">0</b></span>
+                        <span class="contador"><span class="quadrado fundo_adequada"></span> Adequada <b
+                                id="qtd_adequada">0</b></span>
+                        <span class="contador"><span class="quadrado fundo_atencao_alta"></span> Atenção alta <b
+                                id="qtd_atencao_alta">0</b></span>
+                        <span class="contador"><span class="quadrado fundo_alta"></span> Alta <b
+                                id="qtd_alta">0</b></span>
                     </section>
 
                     <section class="tabela">
