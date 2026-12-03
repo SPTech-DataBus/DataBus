@@ -461,3 +461,189 @@ FROM linha
 WHERE fk_empresa = 1
 ORDER BY codigo;
 
+
+
+-- =====================================================================================
+-- ====== DADOS DE DEMONSTRAÇÃO DA DASHBOARD (empresa 1 - Mobi Brasil) ====== --
+-- Só INSERTs. Rodar UMA vez, depois do resto do script (as linhas novas têm código único,
+-- então rodar de novo dá erro de duplicidade na primeira instrução).
+--
+-- O que preenche:
+-- - KPIs, oportunidades de remanejamento e padrão semanal: 8 semanas de viagens finalizadas
+--   (4 semanas do período atual + 4 do período anterior), 4 viagens por dia em cada linha
+--   (07h, 12h, 17h e 20h), com ocupação que muda conforme o horário e o dia da semana.
+-- - Monitoramento atual: uma viagem em andamento HOJE para cada um dos 8 ônibus da simulação
+--   do sensor (4 municipais e 4 intermunicipais). As datas usam CURDATE(), então em outro dia
+--   é preciso rodar de novo só as duas últimas instruções (viagens de hoje e seus registros).
+--
+-- Ocupação média planejada de cada linha no período atual (28 dias):
+--   MUNICIPAL                                  INTERMUNICIPAL
+--   4310-10  ~44%  baixa  (origem prioritária) 8144-22  ~41%  baixa  (origem prioritária)
+--   6200-10  ~59%  baixa  (origem a avaliar)   9120-22  ~61%  baixa  (origem a avaliar)
+--   2290-10  ~85%  adequada                    607C-10  ~72%  atenção baixa
+--   5106-10  ~94%  adequada                    9300-22  ~91%  adequada
+--   8700-10  ~108% alta   (destino)            9050-22  ~108% alta   (destino)
+--   3301-10  ~114% alta   (destino)            9001-22  ~116% alta   (destino)
+-- O remanejamento sempre junta linhas da MESMA região, então cada filtro mostra 2 oportunidades.
+-- =====================================================================================
+
+-- 1) Linhas novas: 4 municipais e 4 intermunicipais
+INSERT INTO linha (codigo, nome, total_passageiros, regiao, fk_empresa) VALUES
+('4310-10', 'Vila Mariana - Lapa', 0, 'Municipal', 1),
+('6200-10', 'Santana - Butantã', 0, 'Municipal', 1),
+('2290-10', 'Penha - Sé', 0, 'Municipal', 1),
+('3301-10', 'Itaquera - Brás', 0, 'Municipal', 1),
+('9001-22', 'Guarulhos - Tietê', 0, 'Intermunicipal', 1),
+('9050-22', 'Osasco - Barra Funda', 0, 'Intermunicipal', 1),
+('9120-22', 'São Bernardo - Jabaquara', 0, 'Intermunicipal', 1),
+('9300-22', 'Santo André - Tamanduateí', 0, 'Intermunicipal', 1);
+
+-- 2) Ônibus do histórico (placas começando com DB), capacidade 100
+--    2 por linha; as linhas 6200-10 e 9120-22 têm 3, porque com 2 ônibus e ~60% de ocupação
+--    tirar um ônibus deixaria a linha acima de 100% e ela não seria candidata a origem
+INSERT INTO onibus (placa, capacidade_maxima, status_onibus, fk_empresa) VALUES
+('DBM1A01', 100, 'Ativo', 1), ('DBM1A02', 100, 'Ativo', 1),                                -- 4310-10
+('DBM2B01', 100, 'Ativo', 1), ('DBM2B02', 100, 'Ativo', 1), ('DBM2B03', 100, 'Ativo', 1),  -- 6200-10
+('DBM3C01', 100, 'Ativo', 1), ('DBM3C02', 100, 'Ativo', 1),                                -- 2290-10
+('DBM4D01', 100, 'Ativo', 1), ('DBM4D02', 100, 'Ativo', 1),                                -- 3301-10
+('DBM5E01', 100, 'Ativo', 1), ('DBM5E02', 100, 'Ativo', 1),                                -- 8700-10
+('DBM6F01', 100, 'Ativo', 1), ('DBM6F02', 100, 'Ativo', 1),                                -- 5106-10
+('DBI1A01', 100, 'Ativo', 1), ('DBI1A02', 100, 'Ativo', 1),                                -- 8144-22
+('DBI2B01', 100, 'Ativo', 1), ('DBI2B02', 100, 'Ativo', 1),                                -- 607C-10
+('DBI3C01', 100, 'Ativo', 1), ('DBI3C02', 100, 'Ativo', 1),                                -- 9001-22
+('DBI4D01', 100, 'Ativo', 1), ('DBI4D02', 100, 'Ativo', 1),                                -- 9050-22
+('DBI5E01', 100, 'Ativo', 1), ('DBI5E02', 100, 'Ativo', 1), ('DBI5E03', 100, 'Ativo', 1),  -- 9120-22
+('DBI6F01', 100, 'Ativo', 1), ('DBI6F02', 100, 'Ativo', 1);                                -- 9300-22
+
+-- 3) Um sensor para cada ônibus novo
+INSERT INTO sensor (modelo, data_instalacao, status_sensor, fk_onibus)
+SELECT 'HC-SR04', CURDATE() - INTERVAL 60 DAY, 'Ativo', id_onibus
+FROM onibus
+WHERE placa LIKE 'DB%';
+
+-- 4) Viagens finalizadas dos últimos 56 dias: 4 por dia em cada linha (07h, 12h, 17h e 20h, 50 min cada)
+--    Os ônibus da linha se revezam a cada viagem, então o mesmo ônibus nunca tem duas viagens ao mesmo tempo
+INSERT INTO viagem (dt_viagem, dt_hora_inicio, dt_hora_fim, fk_linha, fk_onibus)
+WITH RECURSIVE dias (dia) AS (
+    SELECT 1
+    UNION ALL
+    SELECT dia + 1 FROM dias WHERE dia < 56
+)
+SELECT
+    CURDATE() - INTERVAL dias.dia DAY,
+    CURDATE() - INTERVAL dias.dia DAY + INTERVAL horarios.hora HOUR,
+    CURDATE() - INTERVAL dias.dia DAY + INTERVAL horarios.hora HOUR + INTERVAL 50 MINUTE,
+    linha.id_linha,
+    onibus.id_onibus
+FROM dias
+CROSS JOIN (
+    SELECT 0 AS indice, 7 AS hora UNION ALL
+    SELECT 1, 12 UNION ALL
+    SELECT 2, 17 UNION ALL
+    SELECT 3, 20
+) AS horarios
+CROSS JOIN (
+    SELECT '4310-10' AS codigo, 2 AS qtd_onibus, 'DBM1A01' AS onibus_1, 'DBM1A02' AS onibus_2, NULL AS onibus_3 UNION ALL
+    SELECT '6200-10', 3, 'DBM2B01', 'DBM2B02', 'DBM2B03' UNION ALL
+    SELECT '2290-10', 2, 'DBM3C01', 'DBM3C02', NULL UNION ALL
+    SELECT '3301-10', 2, 'DBM4D01', 'DBM4D02', NULL UNION ALL
+    SELECT '8700-10', 2, 'DBM5E01', 'DBM5E02', NULL UNION ALL
+    SELECT '5106-10', 2, 'DBM6F01', 'DBM6F02', NULL UNION ALL
+    SELECT '8144-22', 2, 'DBI1A01', 'DBI1A02', NULL UNION ALL
+    SELECT '607C-10', 2, 'DBI2B01', 'DBI2B02', NULL UNION ALL
+    SELECT '9001-22', 2, 'DBI3C01', 'DBI3C02', NULL UNION ALL
+    SELECT '9050-22', 2, 'DBI4D01', 'DBI4D02', NULL UNION ALL
+    SELECT '9120-22', 3, 'DBI5E01', 'DBI5E02', 'DBI5E03' UNION ALL
+    SELECT '9300-22', 2, 'DBI6F01', 'DBI6F02', NULL
+) AS frota
+JOIN linha ON linha.codigo = frota.codigo AND linha.fk_empresa = 1
+JOIN onibus ON onibus.placa = CASE MOD(dias.dia + horarios.indice, frota.qtd_onibus)
+                                  WHEN 0 THEN frota.onibus_1
+                                  WHEN 1 THEN frota.onibus_2
+                                  ELSE frota.onibus_3
+                              END;
+
+-- 5) Registros do sensor das viagens finalizadas: 2 registros de entrada por viagem (10 e 20 min depois
+--    da saída), somando os passageiros da viagem (em 2 partes porque movimento_entrada é TINYINT, máx. 127)
+--    passageiros = ocupação base da linha × fator do horário × fator do dia da semana ± variação de até 5
+--      horário: 07h ×1,15 · 12h ×0,85 · 17h ×1,20 · 20h ×0,80 (pico de manhã e no fim da tarde)
+--      dia:     segunda a sexta ×1,06 · sábado ×0,85 · domingo ×0,75
+--    ocupacao_atual vale para os últimos 28 dias e ocupacao_anterior para os 28 dias antes (comparativos das KPIs)
+INSERT INTO registro_sensor (movimento_entrada, movimento_saida, data_hora, fk_sensor)
+WITH passageiros_viagem AS (
+    SELECT
+        viagem.dt_hora_inicio AS inicio,
+        sensor.id_sensor,
+        ROUND(
+            CASE
+                WHEN viagem.dt_viagem >= CURDATE() - INTERVAL 28 DAY THEN ocupacoes.ocupacao_atual
+                ELSE ocupacoes.ocupacao_anterior
+            END
+            * CASE HOUR(viagem.dt_hora_inicio) WHEN 7 THEN 1.15 WHEN 12 THEN 0.85 WHEN 17 THEN 1.20 ELSE 0.80 END
+            * CASE WEEKDAY(viagem.dt_viagem) WHEN 5 THEN 0.85 WHEN 6 THEN 0.75 ELSE 1.06 END
+            + MOD(DATEDIFF(CURDATE(), viagem.dt_viagem) * 7 + HOUR(viagem.dt_hora_inicio) * 3 + linha.id_linha * 5, 11) - 5
+        ) AS passageiros
+    FROM viagem
+    JOIN linha ON linha.id_linha = viagem.fk_linha
+    JOIN onibus ON onibus.id_onibus = viagem.fk_onibus
+    JOIN sensor ON sensor.fk_onibus = onibus.id_onibus
+    JOIN (
+        SELECT '4310-10' AS codigo, 45 AS ocupacao_atual, 58 AS ocupacao_anterior UNION ALL
+        SELECT '6200-10', 60, 66 UNION ALL
+        SELECT '2290-10', 86, 74 UNION ALL
+        SELECT '3301-10', 116, 104 UNION ALL
+        SELECT '8700-10', 110, 112 UNION ALL
+        SELECT '5106-10', 95, 108 UNION ALL
+        SELECT '8144-22', 42, 50 UNION ALL
+        SELECT '607C-10', 73, 68 UNION ALL
+        SELECT '9001-22', 118, 110 UNION ALL
+        SELECT '9050-22', 110, 96 UNION ALL
+        SELECT '9120-22', 62, 80 UNION ALL
+        SELECT '9300-22', 92, 90
+    ) AS ocupacoes ON ocupacoes.codigo = linha.codigo
+    WHERE onibus.placa LIKE 'DB%'
+)
+SELECT CEIL(passageiros / 2), 0, inicio + INTERVAL 10 MINUTE, id_sensor FROM passageiros_viagem
+UNION ALL
+SELECT FLOOR(passageiros / 2), 0, inicio + INTERVAL 20 MINUTE, id_sensor FROM passageiros_viagem;
+
+-- 6) Viagens em andamento HOJE dos 8 ônibus da simulação do sensor (aparecem no Monitoramento atual)
+INSERT INTO viagem (dt_viagem, dt_hora_inicio, dt_hora_fim, fk_linha, fk_onibus)
+SELECT CURDATE(), NOW() - INTERVAL 40 MINUTE, NULL, linha.id_linha, onibus.id_onibus
+FROM (
+    SELECT 'QRS9E10' AS placa, '5106-10' AS codigo UNION ALL   -- municipal
+    SELECT 'GHK7C21', '8700-10' UNION ALL                      -- municipal
+    SELECT 'FRT2B45', '8700-10' UNION ALL                      -- municipal
+    SELECT 'MNP3D88', '5106-10' UNION ALL                      -- municipal
+    SELECT 'LEO6671', '607C-10' UNION ALL                      -- intermunicipal
+    SELECT 'JCC3412', '607C-10' UNION ALL                      -- intermunicipal
+    SELECT 'ABC1134', '8144-22' UNION ALL                      -- intermunicipal
+    SELECT 'CBA1234', '8144-22'                                -- intermunicipal
+) AS em_andamento
+JOIN linha ON linha.codigo = em_andamento.codigo AND linha.fk_empresa = 1
+JOIN onibus ON onibus.placa = em_andamento.placa;
+
+-- 7) Passageiros a bordo agora em cada um desses ônibus, um de cada faixa (mesmos cenários do main.js):
+--    entrada inicial há 30 min + um embarque e um desembarque de 3 pessoas há 5 min
+INSERT INTO registro_sensor (movimento_entrada, movimento_saida, data_hora, fk_sensor)
+SELECT movimentos.entradas, movimentos.saidas, NOW() - INTERVAL movimentos.minutos_atras MINUTE, sensor.id_sensor
+FROM (
+    SELECT 'QRS9E10' AS placa, 50 AS entradas, 0 AS saidas, 30 AS minutos_atras UNION ALL  -- baixa (50%)
+    SELECT 'GHK7C21', 85, 0, 30 UNION ALL   -- adequada (85%)
+    SELECT 'FRT2B45', 103, 0, 30 UNION ALL  -- atenção alta (103%)
+    SELECT 'MNP3D88', 112, 0, 30 UNION ALL  -- alta (112%)
+    SELECT 'LEO6671', 40, 0, 30 UNION ALL   -- baixa (40%)
+    SELECT 'JCC3412', 72, 0, 30 UNION ALL   -- atenção baixa (72%)
+    SELECT 'ABC1134', 88, 0, 30 UNION ALL   -- adequada (88%)
+    SELECT 'CBA1234', 115, 0, 30            -- alta (115%)
+    UNION ALL
+    SELECT placa, 3, 0, 5 FROM (SELECT 'QRS9E10' AS placa UNION ALL SELECT 'GHK7C21' UNION ALL SELECT 'FRT2B45'
+        UNION ALL SELECT 'MNP3D88' UNION ALL SELECT 'LEO6671' UNION ALL SELECT 'JCC3412'
+        UNION ALL SELECT 'ABC1134' UNION ALL SELECT 'CBA1234') AS embarque
+    UNION ALL
+    SELECT placa, 0, 3, 5 FROM (SELECT 'QRS9E10' AS placa UNION ALL SELECT 'GHK7C21' UNION ALL SELECT 'FRT2B45'
+        UNION ALL SELECT 'MNP3D88' UNION ALL SELECT 'LEO6671' UNION ALL SELECT 'JCC3412'
+        UNION ALL SELECT 'ABC1134' UNION ALL SELECT 'CBA1234') AS desembarque
+) AS movimentos
+JOIN onibus ON onibus.placa = movimentos.placa
+JOIN sensor ON sensor.fk_onibus = onibus.id_onibus;

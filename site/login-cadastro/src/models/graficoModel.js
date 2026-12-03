@@ -2,15 +2,19 @@ var database = require("../database/config");
 var ocupacaoSql = require("./ocupacaoSql");
 
 // Gráfico 1: linhas de origem e destino do remanejamento (a junção origem → destino é feita no JS da dashboard)
-// Mesma regra da vw_kpi_remanejamento, mas com o período escolhido no filtro (7 ou 28 dias).
-// O tipo de linha e a linha NÃO entram aqui: a dashboard monta os pares com todas as linhas da empresa
-// (uma origem pode ser intermunicipal e o destino municipal) e depois mostra só os pares em que
-// o tipo / a linha escolhidos aparecem, como origem ou destino
+// Mesma regra da vw_kpi_remanejamento, mas com o período (7 ou 28 dias) e o tipo de linha escolhidos no filtro.
+// [ALTERADO] o tipo de linha (regiao) agora entra no SQL: só é possível remanejar um ônibus entre linhas
+// da MESMA região (municipal → municipal, intermunicipal → intermunicipal). Antes vinham todas as linhas
+// da empresa e a dashboard podia juntar uma origem intermunicipal com um destino municipal.
+// A linha específica continua NÃO entrando aqui: a dashboard monta os pares com todas as linhas da região
+// e depois mostra só os pares em que a linha escolhida aparece, como origem ou destino
 // O filtro periodo = 'atual' fica no JS: pelo Node, comparar o periodo com um texto pode dar erro de collation
 function buscarRemanejamento(idEmpresa, filtros) {
 
-    var filtrosSoPeriodo = {
-        dias: filtros.dias
+    // [ALTERADO] antes era só { dias }: agora vai também a regiao
+    var filtrosPeriodoERegiao = {
+        dias: filtros.dias,
+        regiao: filtros.regiao
     };
 
     var instrucaoSql = `SELECT
@@ -22,7 +26,7 @@ function buscarRemanejamento(idEmpresa, filtros) {
                         ROUND(SUM(passageiros) / SUM(capacidade) * 100 * COUNT(DISTINCT id_onibus) / (COUNT(DISTINCT id_onibus) - 1), 1) AS ocupacao_menos_1,
                         ROUND(SUM(passageiros) / SUM(capacidade) * 100 * COUNT(DISTINCT id_onibus) / (COUNT(DISTINCT id_onibus) + 1), 1) AS ocupacao_mais_1,
                         CASE WHEN SUM(passageiros) / SUM(capacidade) * 100 > 105 THEN 'Destino' ELSE 'Origem' END AS papel
-                    FROM (${ocupacaoSql.montarOcupacaoViagem(idEmpresa, filtrosSoPeriodo)}) AS ocupacao_viagem
+                    FROM (${ocupacaoSql.montarOcupacaoViagem(idEmpresa, filtrosPeriodoERegiao)}) AS ocupacao_viagem
                     GROUP BY periodo, id_linha, regiao, linha
                     HAVING ocupacao > 105 OR (ocupacao < 70 AND ocupacao_menos_1 <= 100)
                     ORDER BY ocupacao`;

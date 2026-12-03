@@ -8,13 +8,15 @@ var ocupacaoSql = require("./ocupacaoSql");
 
 // KPI 1: quantidade de pares origem → destino (cada origem recebe um destino, como na tabela da dashboard)
 // e quantos são prioritários (origem abaixo de 50%). Mesma regra da vw_kpi_remanejamento.
-// Só usa o período: os pares são montados com todas as linhas da empresa, como no gráfico 1.
+// [ALTERADO] usa o período e o tipo de linha: os pares só são montados entre linhas da mesma região,
+// como no gráfico 1 (antes usava só o período e misturava municipal com intermunicipal).
 // Obs.: a dashboard calcula essa KPI com os dados da rota /graficos/remanejamento, para bater com a tabela
-// quando um tipo de linha ou uma linha específica está selecionada
+// quando uma linha específica está selecionada
 function buscarRemanejamento(idEmpresa, filtros) {
 
-    var filtrosSoPeriodo = {
-        dias: filtros.dias
+    var filtrosPeriodoERegiao = {
+        dias: filtros.dias,
+        regiao: filtros.regiao
     };
 
     var instrucaoSql = `SELECT
@@ -27,7 +29,7 @@ function buscarRemanejamento(idEmpresa, filtros) {
                             id_linha,
                             ROUND(SUM(passageiros) / SUM(capacidade) * 100, 1) AS ocupacao,
                             ROUND(SUM(passageiros) / SUM(capacidade) * 100 * COUNT(DISTINCT id_onibus) / (COUNT(DISTINCT id_onibus) - 1), 1) AS ocupacao_menos_1
-                        FROM (${ocupacaoSql.montarOcupacaoViagem(idEmpresa, filtrosSoPeriodo)}) AS ocupacao_viagem
+                        FROM (${ocupacaoSql.montarOcupacaoViagem(idEmpresa, filtrosPeriodoERegiao)}) AS ocupacao_viagem
                         GROUP BY periodo, id_linha
                         HAVING ocupacao > 105 OR (ocupacao < 70 AND ocupacao_menos_1 <= 100)
                     ) AS candidatas

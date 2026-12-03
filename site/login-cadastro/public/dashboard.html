@@ -750,8 +750,9 @@
                                     }
                                     console.log(`Gráfico remanejamento: ${JSON.stringify(dados)}`);
 
-                                    // os pares são montados com todas as linhas da empresa e depois
-                                    // ficam só os que envolvem o tipo de linha / a linha escolhidos
+                                    // [ALTERADO] a API já manda só as linhas do tipo escolhido (municipal ou
+                                    // intermunicipal), então os pares são sempre da mesma região; depois ficam
+                                    // só os que envolvem a linha escolhida
                                     paresRemanejamento = filtrarPares(montarParesRemanejamento(dados, 'atual'));
                                     const paresAnteriores = filtrarPares(montarParesRemanejamento(dados, 'anterior'));
 
@@ -779,13 +780,17 @@
                 }
 
                 // junta a origem menos ocupada com o destino mais lotado, a 2ª com o 2º, e assim por diante
+                // [ALTERADO] só entre linhas da mesma região: um ônibus municipal não pode ir para uma linha
+                // intermunicipal (e vice-versa)
                 function montarParesRemanejamento(dados, periodo) {
                     const origens = [];
                     const destinos = [];
+                    const regiao = lerFiltros().regiao;
 
                     // a API já devolve ordenado da menor para a maior ocupação
                     for (let i = 0; i < dados.length; i++) {
-                        if (dados[i].periodo == periodo) {
+                        // [NOVO] garantia extra: ignora linhas de outra região, mesmo que a API mande
+                        if (dados[i].periodo == periodo && dados[i].regiao == regiao) {
                             if (dados[i].papel == 'Origem') {
                                 origens.push(dados[i]);
                             } else {
@@ -807,22 +812,20 @@
                     return pares;
                 }
 
-                // deixa só os pares em que o tipo de linha (ou a linha, se escolhida) aparece como origem ou destino
+                // deixa só os pares em que a linha escolhida aparece como origem ou destino
+                // [ALTERADO] não precisa mais checar o tipo de linha: os pares já são todos da região escolhida
                 function filtrarPares(pares) {
                     const filtros = lerFiltros();
+
+                    // "Todas as linhas": todos os pares da região
+                    if (filtros.idLinha == '') {
+                        return pares;
+                    }
+
                     const filtrados = [];
 
                     for (let i = 0; i < pares.length; i++) {
-                        const origem = pares[i].origem;
-                        const destino = pares[i].destino;
-
-                        let passou = origem.regiao == filtros.regiao || destino.regiao == filtros.regiao;
-
-                        if (filtros.idLinha != '') {
-                            passou = origem.id_linha == filtros.idLinha || destino.id_linha == filtros.idLinha;
-                        }
-
-                        if (passou) {
+                        if (pares[i].origem.id_linha == filtros.idLinha || pares[i].destino.id_linha == filtros.idLinha) {
                             filtrados.push(pares[i]);
                         }
                     }
