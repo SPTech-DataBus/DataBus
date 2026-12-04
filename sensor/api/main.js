@@ -1,6 +1,6 @@
 // =====================================================================================
 // RESUMO DAS ALTERAÇÕES (marcadas no código com [NOVO] e [ALTERADO])
-// - Simulação de 8 ônibus (4 municipais e 4 intermunicipais), todos da empresa 1 e com
+// - Simulação de 16 ônibus (8 municipais e 8 intermunicipais), todos da empresa 1 e com
 //   viagem em andamento hoje. Antes eram 3, e o sensor 3 era de um ônibus da empresa 2
 //   sem viagem, por isso nunca aparecia na dashboard.
 // - As regras de cada cenário ficam na constante CENARIOS, seguindo as 5 faixas de ocupação:
@@ -83,7 +83,7 @@ const CENARIOS = {
     }
 };
 
-// [NOVO] ônibus da demonstração: 4 de cada tipo de linha, todos da empresa 1 (Mobi Brasil)
+// [NOVO] ônibus da demonstração: 8 de cada tipo de linha, todos da empresa 1 (Mobi Brasil)
 // e com viagem em andamento hoje, por isso aparecem no monitoramento da dashboard.
 // (antes eram as constantes SENSOR_ADEQUADO = 1, SENSOR_ALTA = 2 e SENSOR_BAIXA = 3)
 const ONIBUS_SIMULADOS = [
@@ -92,12 +92,20 @@ const ONIBUS_SIMULADOS = [
     { tipo: 'Municipal', idSensor: 9, cenario: 'adequada' },            // GHK7C21 · linha 8700-10
     { tipo: 'Municipal', idSensor: 8, cenario: 'atencaoAlta' },         // FRT2B45 · linha 8700-10
     { tipo: 'Municipal', idSensor: 10, cenario: 'alta' },               // MNP3D88 · linha 5106-10
+    { tipo: 'Municipal', idSensor: 12, cenario: 'baixa' },              // DBM0001 · linha 1180-10
+    { tipo: 'Municipal', idSensor: 13, cenario: 'baixa' },              // DBM0002 · linha 6200-10
+    { tipo: 'Municipal', idSensor: 14, cenario: 'alta' },               // DBM0003 · linha 3301-10
+    { tipo: 'Municipal', idSensor: 15, cenario: 'baixa' },              // DBM0004 · linha 4310-10
 
     // INTERMUNICIPAL (aparecem com o filtro "Intermunicipal" da dashboard)
     { tipo: 'Intermunicipal', idSensor: 7, cenario: 'baixa' },          // LEO6671 · linha 607C-10
     { tipo: 'Intermunicipal', idSensor: 6, cenario: 'atencaoBaixa' },   // JCC3412 · linha 607C-10
     { tipo: 'Intermunicipal', idSensor: 1, cenario: 'adequada' },       // ABC1134 · linha 8144-22
-    { tipo: 'Intermunicipal', idSensor: 2, cenario: 'alta' }            // CBA1234 · linha 8144-22
+    { tipo: 'Intermunicipal', idSensor: 2, cenario: 'alta' },           // CBA1234 · linha 8144-22
+    { tipo: 'Intermunicipal', idSensor: 18, cenario: 'alta' },          // DBI0001 · linha 9050-22
+    { tipo: 'Intermunicipal', idSensor: 19, cenario: 'alta' },          // DBI0002 · linha 9001-22
+    { tipo: 'Intermunicipal', idSensor: 20, cenario: 'baixa' },         // DBI0003 · linha 9410-22
+    { tipo: 'Intermunicipal', idSensor: 21, cenario: 'alta' }           // DBI0004 · linha 9740-22
 ];
 
 // [NOVO] ocupação atual do ônibus do sensor, calculada igual à dashboard:

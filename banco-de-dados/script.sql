@@ -784,6 +784,15 @@ INSERT INTO registro_sensor (movimento_entrada, movimento_saida, data_hora, fk_s
 (40, 0, NOW() - INTERVAL 20 MINUTE, 12), (73, 0, NOW() - INTERVAL 10 MINUTE, 13),
 (85, 0, NOW() - INTERVAL 20 MINUTE, 18), (103, 0, NOW() - INTERVAL 10 MINUTE, 19);
 
+-- MONITORAMENTO: linhas que não tinham ônibus em viagem (3301-10, 4310-10, 9410-22 e 9740-22)
+INSERT INTO viagem (dt_viagem, dt_hora_inicio, dt_hora_fim, fk_linha, fk_onibus) VALUES
+(CURDATE(), NOW() - INTERVAL 40 MINUTE, NULL, 11, 14), (CURDATE(), NOW() - INTERVAL 30 MINUTE, NULL, 9, 15),
+(CURDATE(), NOW() - INTERVAL 40 MINUTE, NULL, 12, 20), (CURDATE(), NOW() - INTERVAL 30 MINUTE, NULL, 15, 21);
+
+INSERT INTO registro_sensor (movimento_entrada, movimento_saida, data_hora, fk_sensor) VALUES
+(112, 0, NOW() - INTERVAL 20 MINUTE, 14), (45, 0, NOW() - INTERVAL 10 MINUTE, 15),
+(36, 0, NOW() - INTERVAL 20 MINUTE, 20), (115, 0, NOW() - INTERVAL 10 MINUTE, 21);
+
 -- PADRÃO SEMANAL da linha 5106-10 (id 7): sábado sem "alta" (fica em atenção alta); domingo: 40% (06h-09h),
 -- 72% (09h-16h), 85% (16h-19h) e 20% (19h-23h).
 -- Usa o dia da semana (1 = domingo, 7 = sábado), então vale em qualquer data em que o script for rodado.
