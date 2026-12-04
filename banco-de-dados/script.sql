@@ -20,7 +20,7 @@ CREATE TABLE usuario (
     fk_adm INT NOT NULL,
     PRIMARY KEY (id_usuario, fk_empresa),
     CONSTRAINT fk_usuario_empresa FOREIGN KEY (fk_empresa)
-        REFERENCES empresa(id_empresa),
+        REFERENCES empresa(id_empresa)
 );
 
 CREATE TABLE linha (
