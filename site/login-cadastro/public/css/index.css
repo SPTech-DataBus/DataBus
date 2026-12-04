@@ -87,7 +87,7 @@ h2 {
     font-weight: bold;
     text-align: center;
     cursor: pointer;
-    transition: 0.5s all; 
+    transition: 0.5s all;
 }
 
 .botao_amarelo {
@@ -124,7 +124,7 @@ h2 {
     background-image:
         linear-gradient(90deg, rgba(6, 59, 112, 0.6) 0%, rgba(6, 59, 112, 0.2) 70%),
         url('../imgs/hero2.webp');
-    background-size: cover; 
+    background-size: cover;
     background-position: center;
 }
 
@@ -157,7 +157,7 @@ h2 {
 
 
 .numero_card {
-    flex: 1; 
+    flex: 1;
     padding: 28px 24px;
     border-radius: 10px;
     background-color: #E7F4FB;
@@ -311,4 +311,203 @@ h2 {
 
 .footer .pequeno {
     color: #B8C7D9;
+}
+
+/* ==================== FOOTER ==================== */
+
+.footer-databus {
+    background-color: #142D4E;
+    color: #FFFFFF;
+    padding: 40px 5.5% 24px;
+}
+
+.footer-conteudo {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 40px;
+}
+
+/* Identidade visual */
+
+.footer-institucional {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 380px;
+}
+
+.footer-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+}
+
+.footer-logo img {
+    width: 48px;
+    height: 48px;
+}
+
+.footer-logo p {
+    color: #FFFFFF;
+    font-size: 30px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.footer-logo span {
+    color: #FFBF26;
+}
+
+.footer-descricao {
+    color: #C5D2E3;
+    font-size: 15px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* Atendimento */
+
+.footer-atendimento {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.footer-atendimento h3 {
+    color: #FFFFFF;
+    font-size: 14px;
+    letter-spacing: 1px;
+    margin: 0;
+}
+
+.footer-email {
+    color: #C5D2E3;
+    font-size: 15px;
+    text-decoration: none;
+}
+
+.footer-email:hover {
+    color: #FFFFFF;
+}
+
+/* Central de Suporte */
+
+.footer-suporte {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    padding: 12px 18px;
+    margin-top: 4px;
+
+    background-color: #284A76;
+    color: #FFFFFF;
+
+    border: none;
+    border-radius: 8px;
+
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+
+    transition: 0.2s;
+}
+
+.footer-suporte svg {
+    display: block;
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+    stroke: #FFFFFF;
+    fill: none;
+}
+
+.footer-suporte:hover {
+    background-color: #0755A1;
+}
+
+.footer-ajuda {
+    color: #A5B7CC;
+    font-size: 13px;
+    margin: 0;
+}
+
+/* Direitos reservados */
+
+.footer-direitos {
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    margin-top: 32px;
+    padding-top: 20px;
+}
+
+.footer-direitos p {
+    color: #A5B7CC;
+    font-size: 13px;
+    margin: 0;
+}
+
+/* Responsividade */
+
+@media (max-width: 768px) {
+    .footer-conteudo {
+        flex-direction: column;
+        gap: 32px;
+    }
+
+    .footer-databus {
+        padding: 32px 24px 20px;
+    }
+}
+
+.footer-conteudo {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 40px;
+
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.footer-institucional {
+    width: 35%;
+    max-width: 340px;
+}
+
+.footer-navegacao {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.footer-navegacao h3,
+.footer-atendimento h3 {
+    color: #FFFFFF;
+    font-size: 13px;
+    letter-spacing: 0.8px;
+    margin-bottom: 6px;
+}
+
+.footer-navegacao a {
+    color: #C5D2E3;
+    font-size: 14px;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.footer-navegacao a:hover {
+    color: #FFBF26;
+}
+
+.footer-atendimento {
+    min-width: 230px;
+}
+
+.footer-direitos {
+    max-width: 1200px;
+    margin: 32px auto 0;
 }
