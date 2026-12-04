@@ -1308,6 +1308,176 @@ button:hover {
     font-weight: 600;
 }
 
+.link-suporte {
+    display: flex;
+    align-items: center;
+    padding: 16px;
+    margin-top: 24px;
+    background-color: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 10px;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+.suporte-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.suporte-texto span {
+    font-size: 12px;
+    color: #A5B7CC;
+}
+
+.suporte-texto strong {
+    font-size: 14px;
+    font-weight: 500;
+    color: #FFB536;
+}
+
+.link-suporte:hover {
+    background-color: rgba(255, 181, 54, 0.08);
+    border-color: #FFB536;
+}
+
+/* POSICIONAMENTO DO MENU LATERAL */
+
+.dashboard-layout>.dashboard {
+    display: flex;
+    flex-direction: column;
+}
+
+.dashboard .menu-inferior {
+    margin-top: auto;
+    margin-bottom: 24px;
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+/* BOTÃO CENTRAL DE SUPORTE */
+
+.dashboard .link-suporte {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    width: 100%;
+    padding: 14px 8px;
+    box-sizing: border-box;
+
+    background-color: #284A76;
+    color: #FFFFFF;
+
+    border: none;
+    border-radius: 8px;
+
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+
+    transition: 0.2s;
+}
+
+.dashboard .link-suporte svg {
+    width: 20px;
+    height: 20px;
+}
+
+.dashboard .link-suporte:hover {
+    background-color: #0755A1;
+}
+
+/* BOTÃO SAIR */
+
+.dashboard .menu-inferior .botao-sair {
+    width: 100%;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+/* BOTÃO FLUTUANTE DE SUPORTE */
+
+.suporte-flutuante {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+
+    width: 60px;
+    height: 60px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background-color: #15365F;
+    color: #FFFFFF;
+
+    border: none;
+    border-radius: 50%;
+
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.18);
+
+    text-decoration: none;
+    cursor: pointer;
+    z-index: 100;
+
+    transition: 0.2s;
+}
+
+.suporte-flutuante svg {
+    width: 28px;
+    height: 28px;
+}
+
+.suporte-flutuante:hover {
+    background-color: #0755A1;
+    transform: translateY(-3px);
+}
+
+/* TOOLTIP DE SUPORTE */
+
+.suporte-flutuante .tooltip-suporte {
+    display: none;
+    position: absolute;
+
+    bottom: 72px;
+    right: 0;
+
+    background-color: #15365F;
+    color: #FFFFFF;
+
+    padding: 8px 12px;
+    border-radius: 8px;
+
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.suporte-flutuante .tooltip-suporte::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    right: 24px;
+    border-top: 6px solid #15365F;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+}
+
+.suporte-flutuante:hover .tooltip-suporte,
+.suporte-flutuante:focus .tooltip-suporte {
+    display: block;
+}
+
 /* MONITORAMENTO ATUAL DA FROTA
    as regras começam com .monitoramento_frota para não mudar o resto do site */
 .monitoramento_frota {

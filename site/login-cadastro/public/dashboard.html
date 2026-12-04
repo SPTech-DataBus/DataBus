@@ -14,6 +14,7 @@
 <body onload="validarSessao(); iniciarDashboard(); iniciarMonitoramento()">
     <div class="dashboard-layout">
         <section class="section dashboard">
+
             <a href="index.html" class="logo logo_sidebar">
                 <img src="imgs/Símbolo.png" alt="Logo DATABUS" width="32" height="32">
                 <p>DATA<span>BUS</span></p>
@@ -28,16 +29,34 @@
             <nav class="menu-dashboard">
                 <hr>
                 <a class="botao_azul" href="dashboard.html">Dashboard</a>
-                <hr>
             </nav>
 
             <div class="menu-inferior">
-                <button class="botao-sair" onclick="limparSessao()">
-                    Sair
-                </button>
-            </div>
-        </section>
 
+                <a href="https://jiradatabus.atlassian.net/servicedesk/customer/portal/1" target="_blank"
+                    class="suporte-flutuante" aria-label="Central de Suporte">
+
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+
+                        <path d="M3 14v-3a9 9 0 0 1 18 0v3" />
+                        <rect x="3" y="11" width="4" height="7" rx="2" />
+                        <rect x="17" y="11" width="4" height="7" rx="2" />
+                        <path d="M21 18c0 3-3 4-7 4" />
+
+                    </svg>
+
+                    <span class="tooltip-suporte">Central de Suporte</span>
+
+                </a>
+
+                <button class="botao-sair" onclick="limparSessao()">
+                    SAIR
+                </button>
+
+            </div>
+
+        </section>
         <main class="dashboard-content">
             <h1>Dashboard de Ocupação de Frota</h1>
             <p>Acompanhe a utilização da frota e identifique oportunidades de melhoria na operação.</p>
@@ -1316,6 +1335,23 @@
         </main>
 
     </div>
+
+    <a href="https://jiradatabus.atlassian.net/servicedesk/customer/portal/1" target="_blank" class="suporte-flutuante"
+        aria-label="Central de Suporte">
+
+        <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+
+            <path d="M3 14v-3a9 9 0 0 1 18 0v3" />
+            <rect x="3" y="11" width="4" height="7" rx="2" />
+            <rect x="17" y="11" width="4" height="7" rx="2" />
+            <path d="M21 18c0 3-3 4-7 4" />
+
+        </svg>
+
+        <span class="tooltip-suporte">Central de Suporte</span>
+
+    </a>
 
     <!-- MODAL DO VEÍCULO: abre ao clicar na placa, na tabela do monitoramento -->
     <div id="fundo_modal" class="fundo_modal" onclick="clicarFundoModal(event)">
