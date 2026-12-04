@@ -783,3 +783,50 @@ INSERT INTO viagem (dt_viagem, dt_hora_inicio, dt_hora_fim, fk_linha, fk_onibus)
 INSERT INTO registro_sensor (movimento_entrada, movimento_saida, data_hora, fk_sensor) VALUES
 (40, 0, NOW() - INTERVAL 20 MINUTE, 12), (73, 0, NOW() - INTERVAL 10 MINUTE, 13),
 (85, 0, NOW() - INTERVAL 20 MINUTE, 18), (103, 0, NOW() - INTERVAL 10 MINUTE, 19);
+
+-- PADRÃO SEMANAL da linha 5106-10 (id 7): sábado sem "alta" (fica em atenção alta); domingo: 40% (06h-09h),
+-- 72% (09h-16h), 85% (16h-19h) e 20% (19h-23h).
+-- Usa o dia da semana (1 = domingo, 7 = sábado), então vale em qualquer data em que o script for rodado.
+-- O id_registro > 0 é só para o modo seguro do Workbench aceitar o UPDATE.
+
+UPDATE registro_sensor
+JOIN sensor ON sensor.id_sensor = registro_sensor.fk_sensor
+JOIN viagem ON viagem.fk_onibus = sensor.fk_onibus AND viagem.dt_hora_inicio = registro_sensor.data_hora
+SET registro_sensor.movimento_entrada = 103
+WHERE viagem.fk_linha = 7 AND DAYOFWEEK(viagem.dt_viagem) = 7 AND HOUR(viagem.dt_hora_inicio) = 7
+  AND registro_sensor.id_registro > 0; -- sábado, 7h
+
+UPDATE registro_sensor
+JOIN sensor ON sensor.id_sensor = registro_sensor.fk_sensor
+JOIN viagem ON viagem.fk_onibus = sensor.fk_onibus AND viagem.dt_hora_inicio = registro_sensor.data_hora
+SET registro_sensor.movimento_entrada = 104
+WHERE viagem.fk_linha = 7 AND DAYOFWEEK(viagem.dt_viagem) = 7 AND HOUR(viagem.dt_hora_inicio) = 17
+  AND registro_sensor.id_registro > 0; -- sábado, 17h
+
+UPDATE registro_sensor
+JOIN sensor ON sensor.id_sensor = registro_sensor.fk_sensor
+JOIN viagem ON viagem.fk_onibus = sensor.fk_onibus AND viagem.dt_hora_inicio = registro_sensor.data_hora
+SET registro_sensor.movimento_entrada = 40
+WHERE viagem.fk_linha = 7 AND DAYOFWEEK(viagem.dt_viagem) = 1 AND HOUR(viagem.dt_hora_inicio) = 7
+  AND registro_sensor.id_registro > 0; -- domingo, 7h
+
+UPDATE registro_sensor
+JOIN sensor ON sensor.id_sensor = registro_sensor.fk_sensor
+JOIN viagem ON viagem.fk_onibus = sensor.fk_onibus AND viagem.dt_hora_inicio = registro_sensor.data_hora
+SET registro_sensor.movimento_entrada = 72
+WHERE viagem.fk_linha = 7 AND DAYOFWEEK(viagem.dt_viagem) = 1 AND HOUR(viagem.dt_hora_inicio) = 12
+  AND registro_sensor.id_registro > 0; -- domingo, 12h
+
+UPDATE registro_sensor
+JOIN sensor ON sensor.id_sensor = registro_sensor.fk_sensor
+JOIN viagem ON viagem.fk_onibus = sensor.fk_onibus AND viagem.dt_hora_inicio = registro_sensor.data_hora
+SET registro_sensor.movimento_entrada = 85
+WHERE viagem.fk_linha = 7 AND DAYOFWEEK(viagem.dt_viagem) = 1 AND HOUR(viagem.dt_hora_inicio) = 17
+  AND registro_sensor.id_registro > 0; -- domingo, 17h
+
+UPDATE registro_sensor
+JOIN sensor ON sensor.id_sensor = registro_sensor.fk_sensor
+JOIN viagem ON viagem.fk_onibus = sensor.fk_onibus AND viagem.dt_hora_inicio = registro_sensor.data_hora
+SET registro_sensor.movimento_entrada = 20
+WHERE viagem.fk_linha = 7 AND DAYOFWEEK(viagem.dt_viagem) = 1 AND HOUR(viagem.dt_hora_inicio) = 20
+  AND registro_sensor.id_registro > 0; -- domingo, 20h
