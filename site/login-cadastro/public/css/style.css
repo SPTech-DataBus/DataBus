@@ -2173,110 +2173,17 @@ button:hover {
    MODAL DE REMANEJAMENTO
 ========================================= */
 
-.modal_remanejamento {
-    width: 720px;
-    max-width: 92vw;
-    max-height: 90vh;
-
-    background-color: #FFFFFF;
-    border-radius: 16px;
-
-    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.20);
-
-    overflow: auto;
-    box-sizing: border-box;
+/* usa o mesmo visual do modal do veículo (.modal_veiculo), só um pouco mais largo */
+.modal_veiculo.modal_remanejamento {
+    max-width: 540px;
 }
 
-#fundo_modal_remanejamento {
-    z-index: 1000;
+.modal_remanejamento .modal_identificacao h2 {
+    margin: 0;
 }
-
-.remanejamento_corpo {
-    padding: 26px;
-}
-
-.remanejamento_corpo h2 {
-    color: #153952;
-    font-size: 23px;
-    margin: 0 0 12px;
-}
-
-
-/* PERÍODO E PRIORIDADE */
-
-.remanejamento_subtitulo {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-
-    margin-bottom: 24px;
-}
-
-
-/* TRANSFERÊNCIA DO ÔNIBUS */
-
-.remanejamento_transferencia {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-
-    gap: 16px;
-    padding: 20px;
-
-    background-color: #F1F6FC;
-    border: 1px solid #D8E5F2;
-    border-radius: 12px;
-
-    margin-bottom: 26px;
-}
-
-.remanejamento_linha {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-
-    gap: 8px;
-    width: 35%;
-}
-
-.remanejamento_linha span {
-    font-size: 13px;
-    color: #64748B;
-}
-
-.remanejamento_linha strong {
-    font-size: 24px;
-    color: #153952;
-}
-
-.remanejamento_direcao {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-
-    gap: 4px;
-    color: #0755A1;
-}
-
-.remanejamento_direcao svg {
-    width: 30px;
-    height: 30px;
-}
-
-.remanejamento_direcao span {
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.remanejamento_direcao strong {
-    font-size: 18px;
-}
-
-
-/* TABELA COMPARATIVA */
 
 .remanejamento_comparativo {
-    border: 1px solid #DFE6EF;
+    border: 1px solid #E1E6EE;
     border-radius: 10px;
     overflow-x: auto;
 }
@@ -2285,147 +2192,120 @@ button:hover {
     width: 100%;
     border-collapse: collapse;
     text-align: left;
+    white-space: nowrap;
 }
 
 .remanejamento_tabela th {
-    background-color: #F1F4F8;
-    color: #64748B;
-
-    font-size: 12px;
-    font-weight: 600;
-
-    padding: 14px 12px;
+    padding: 11px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #6F7780;
+    background-color: #F4F6F9;
 }
 
 .remanejamento_tabela td {
-    padding: 22px 12px;
-    border-bottom: 1px solid #DFE6EF;
-
-    color: #153952;
-    vertical-align: middle;
+    padding: 16px 12px;
+    font-size: 14px;
+    border-bottom: 1px solid #E1E6EE;
 }
 
 .remanejamento_tabela tr:last-child td {
     border-bottom: none;
 }
 
-.remanejamento_rotulo {
-    display: block;
-    color: #64748B;
-    font-size: 12px;
-    margin-bottom: 6px;
-}
-
-.remanejamento_tabela td strong {
-    font-size: 15px;
-}
-
 .remanejamento_seta {
-    font-size: 22px;
-    font-weight: 600;
+    font-size: 20px;
     text-align: center;
 }
 
-
-/* PERCENTUAIS E CLASSIFICAÇÕES */
-
-.remanejamento_ocupacao {
+.modal_remanejamento .ocupacao {
     display: flex;
-    flex-direction: column;
+    align-items: center;
     gap: 8px;
 }
 
-.remanejamento_ocupacao .ocupacao {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.remanejamento_ocupacao .valor_ocupacao {
-    font-size: 19px;
+.modal_remanejamento .valor_ocupacao {
+    width: 40px;
     font-weight: 700;
 }
 
-.remanejamento_ocupacao .barra {
+.modal_remanejamento .barra {
     display: block;
-
-    width: 75px;
-    height: 7px;
-
-    background-color: #E4EAF0;
-    border-radius: 10px;
-
+    width: 70px;
+    height: 10px;
+    border-radius: 5px;
     overflow: hidden;
+    background-color: #E1E6EE;
 }
 
-.remanejamento_ocupacao .barra_preenchida {
+.modal_remanejamento .barra_preenchida {
     display: block;
     height: 100%;
-    border-radius: 10px;
+    border-radius: 5px;
 }
-
-.remanejamento_classificacao {
-    font-size: 11px;
-    font-weight: 600;
-}
-
-
-/* AVISO INFORMATIVO */
 
 .remanejamento_aviso {
     display: flex;
     align-items: center;
-    gap: 12px;
-
+    gap: 10px;
+    margin-top: 16px;
     padding: 14px;
-    margin-top: 22px;
-
-    background-color: #EAF2FC;
-    border-radius: 8px;
+    border-radius: 10px;
+    background-color: #EAF0F8;
 }
 
 .remanejamento_aviso svg {
-    width: 22px;
-    height: 22px;
-    min-width: 22px;
-
-    color: #0755A1;
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
 }
 
-.remanejamento_aviso p {
-    color: #375978;
-    font-size: 12px;
-    line-height: 1.6;
-    margin: 0;
+.modal_remanejamento .remanejamento_aviso p {
+    font-size: 13px;
+    color: #163B57;
 }
-
-
-/* BOTÃO FECHAR */
 
 .remanejamento_rodape {
     display: flex;
     justify-content: flex-end;
-    margin-top: 24px;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
 }
 
-.botao_fechar_remanejamento {
-    background-color: #0755A1;
-    color: #FFFFFF;
-
-    border: none;
-    border-radius: 8px;
-
-    padding: 12px 32px;
-
+.modal_remanejamento .botao_cancelar_remanejamento,
+.modal_remanejamento .botao_confirmar_remanejamento {
+    width: auto;
+    padding: 11px 22px;
     font-size: 14px;
     font-weight: 600;
-
+    border-radius: 8px;
     cursor: pointer;
-    transition: 0.2s;
 }
 
-.botao_fechar_remanejamento:hover {
-    background-color: #153952;
+.modal_remanejamento .botao_cancelar_remanejamento {
+    color: #163B57;
+    background-color: #FFF;
+    border: 1px solid #D7E2EC;
+}
+
+.modal_remanejamento .botao_cancelar_remanejamento:hover {
+    background-color: #F4F6F9;
+}
+
+.modal_remanejamento .botao_confirmar_remanejamento {
+    color: #FFF;
+    background-color: #0B2A55;
+    border: 1px solid #0B2A55;
+}
+
+.modal_remanejamento .botao_confirmar_remanejamento:hover {
+    background-color: #163B57;
+}
+
+.modal_remanejamento .botao_confirmar_remanejamento:disabled {
+    opacity: 0.5;
+    cursor: default;
 }
 
 /* cores do selo de status: as mesmas faixas da tabela */

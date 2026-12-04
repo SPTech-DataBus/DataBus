@@ -1346,8 +1346,7 @@
 
                 // Abre o modal da oportunidade escolhida
                 function abrirModalRemanejamento(indice, botao) {
-
-                    const par = paresRemanejamentoExibidos[indice];
+                    var par = paresRemanejamentoExibidos[indice];
 
                     if (par == undefined) {
                         return;
@@ -1355,84 +1354,31 @@
 
                     botaoRemanejamentoSelecionado = botao;
 
-                    const origemAtual = Number(par.origem.ocupacao);
-                    const origemEstimada = Number(par.origem.ocupacao_menos_1);
+                    var origem = par.origem.linha;
+                    var destino = par.destino.linha;
 
-                    const destinoAtual = Number(par.destino.ocupacao);
-                    const destinoEstimado = Number(par.destino.ocupacao_mais_1);
+                    document.getElementById('modal_tabela_origem').innerHTML = `Linha ${origem}`;
+                    document.getElementById('modal_tabela_destino').innerHTML = `Linha ${destino}`;
 
-                    // Identificação das linhas
-                    document.getElementById('modal_origem').textContent =
-                        par.origem.linha;
+                    // mesmos valores da coluna "Simulação": a origem perde 1 ônibus e o destino ganha 1
+                    document.getElementById('modal_origem_atual').innerHTML = montarCelulaOcupacao(Number(par.origem.ocupacao));
+                    document.getElementById('modal_origem_estimada').innerHTML = montarCelulaOcupacao(Number(par.origem.ocupacao_menos_1));
+                    document.getElementById('modal_destino_atual').innerHTML = montarCelulaOcupacao(Number(par.destino.ocupacao));
+                    document.getElementById('modal_destino_estimada').innerHTML = montarCelulaOcupacao(Number(par.destino.ocupacao_mais_1));
 
-                    document.getElementById('modal_destino').textContent =
-                        par.destino.linha;
+                    document.getElementById('modal_remanejamento_aviso').innerHTML =
+                        `1 ônibus será remanejado da linha ${origem} para a linha ${destino}.`;
+                    document.getElementById('botao_confirmar_remanejamento').disabled = false;
 
-                    document.getElementById('modal_tabela_origem').textContent =
-                        par.origem.linha;
-
-                    document.getElementById('modal_tabela_destino').textContent =
-                        par.destino.linha;
-
-                    // Período histórico selecionado
-                    document.getElementById('modal_remanejamento_periodo').textContent =
-                        textoPeriodo().seloCurto;
-
-                    // Prioridade da oportunidade
-                    const prioridade = document.getElementById(
-                        'modal_remanejamento_prioridade'
-                    );
-
-                    if (ehPrioritaria(par)) {
-
-                        prioridade.textContent = 'Prioritária';
-                        prioridade.className = 'janela';
-
-                    } else {
-
-                        prioridade.textContent = 'Avaliar';
-                        prioridade.className = 'janela janela_avaliar';
-
-                    }
-
-                    // Comparativo da origem
-                    document.getElementById('modal_origem_atual').innerHTML =
-                        montarOcupacaoModal(origemAtual);
-
-                    document.getElementById('modal_origem_estimada').innerHTML =
-                        montarOcupacaoModal(origemEstimada);
-
-                    // Comparativo do destino
-                    document.getElementById('modal_destino_atual').innerHTML =
-                        montarOcupacaoModal(destinoAtual);
-
-                    document.getElementById('modal_destino_estimada').innerHTML =
-                        montarOcupacaoModal(destinoEstimado);
-
-                    // Exibe o modal
-                    document.getElementById('fundo_modal_remanejamento')
-                        .style.display = 'flex';
-
-                    document.getElementById('botao_fechar_remanejamento').focus();
+                    document.getElementById('fundo_modal_remanejamento').style.display = 'flex';
+                    document.getElementById('botao_cancelar_remanejamento').focus();
                 }
 
-
-                // Monta o percentual, a barra e a classificação
-                function montarOcupacaoModal(ocupacao) {
-
-                    const faixa = classificarOcupacao(ocupacao);
-
-                    return `
-        <div class="remanejamento_ocupacao">
-
-            ${montarCelulaOcupacao(ocupacao)}
-
-            <span class="remanejamento_classificacao cor_${faixa}">
-                ${etiquetasClassificacao[faixa]}
-            </span>
-
-        </div>
-    `;
+                // o DataBus só apoia a decisão: não existe rota que grave o remanejamento
+                function confirmarRemanejamento() {
+                    document.getElementById('modal_remanejamento_aviso').innerHTML =
+                        'Decisão confirmada só nesta tela: o DataBus não altera a frota e nada foi gravado.';
+                    document.getElementById('botao_confirmar_remanejamento').disabled = true;
                 }
 
 
@@ -1484,73 +1430,29 @@
     <div id="fundo_modal_remanejamento" class="fundo_modal" onclick="clicarFundoRemanejamento(event)"
         style="display: none;">
 
-        <div class="modal_remanejamento" role="dialog" aria-modal="true" aria-labelledby="titulo_modal_remanejamento">
+        <div class="modal_veiculo modal_remanejamento" role="dialog" aria-modal="true"
+            aria-labelledby="titulo_modal_remanejamento">
 
             <div class="modal_cabecalho">
-
                 <img src="imgs/Símbolo.png" alt="Logo DATABUS" width="32" height="32">
-
                 <span class="modal_logo">DATA<b>BUS</b></span>
-
-                <button type="button" class="modal_fechar" aria-label="Fechar" onclick="fecharModalRemanejamento()">
-                    &times;
-                </button>
-
+                <button type="button" class="modal_fechar" aria-label="Fechar"
+                    onclick="fecharModalRemanejamento()">&times;</button>
             </div>
 
-            <div class="remanejamento_corpo">
-
-                <h2 id="titulo_modal_remanejamento">
-                    Simulação de remanejamento
-                </h2>
-
-                <div class="remanejamento_subtitulo">
-
-                    <span class="selo_historico" id="modal_remanejamento_periodo">
-                    </span>
-
-                    <span class="janela" id="modal_remanejamento_prioridade">
-                    </span>
-
-                </div>
-
-                <!-- Transferência do ônibus -->
-
-                <div class="remanejamento_transferencia">
-
-                    <div class="remanejamento_linha">
-                        <span>Linha de origem</span>
-                        <strong id="modal_origem"></strong>
-                    </div>
-
-                    <div class="remanejamento_direcao">
-
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                            stroke-linecap="round" stroke-linejoin="round">
-
-                            <path d="M4 6 2 7M10 6h4M22 7l-2-1M4 11h16M8 15h.01M16 15h.01M6 19v2M18 21v-2" />
-                            <rect width="16" height="16" x="4" y="3" rx="2" />
-
+            <div class="modal_corpo">
+                <div class="modal_identificacao">
+                    <span class="modal_icone_onibus">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                            stroke-linecap="round">
+                            <path d="M6 20v-4M12 20V10M18 20V4"></path>
                         </svg>
-
-                        <span>1 ônibus</span>
-                        <strong>────────→</strong>
-
-                    </div>
-
-                    <div class="remanejamento_linha">
-                        <span>Linha de destino</span>
-                        <strong id="modal_destino"></strong>
-                    </div>
-
+                    </span>
+                    <h2 id="titulo_modal_remanejamento">Simulação de remanejamento</h2>
                 </div>
-
-                <!-- Comparativo antes e depois -->
 
                 <div class="remanejamento_comparativo">
-
                     <table class="remanejamento_tabela">
-
                         <thead>
                             <tr>
                                 <th>Linha</th>
@@ -1561,67 +1463,36 @@
                         </thead>
 
                         <tbody>
-
                             <tr>
-                                <td>
-                                    <span class="remanejamento_rotulo">
-                                        Origem
-                                    </span>
-
-                                    <strong id="modal_tabela_origem"></strong>
-                                </td>
-
+                                <td><strong id="modal_tabela_origem"></strong></td>
                                 <td id="modal_origem_atual"></td>
-
-                                <td class="remanejamento_seta">→</td>
-
+                                <td class="remanejamento_seta">&rarr;</td>
                                 <td id="modal_origem_estimada"></td>
                             </tr>
-
                             <tr>
-                                <td>
-                                    <span class="remanejamento_rotulo">
-                                        Destino
-                                    </span>
-
-                                    <strong id="modal_tabela_destino"></strong>
-                                </td>
+                                <td><strong id="modal_tabela_destino"></strong></td>
                                 <td id="modal_destino_atual"></td>
-                                <td class="remanejamento_seta">→</td>
+                                <td class="remanejamento_seta">&rarr;</td>
                                 <td id="modal_destino_estimada"></td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
 
-                <!-- Aviso sobre a simulação -->
-
                 <div class="remanejamento_aviso">
-
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-
-                        <circle cx="12" cy="12" r="10" />
-                        <path d="M12 16v-4" />
-                        <path d="M12 8h.01" />
-
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M12 16v-4M12 8h.01"></path>
                     </svg>
-
-                    <p>
-                        Esta simulação considera o remanejamento de um
-                        ônibus com base no histórico de ocupação.
-                        A decisão final cabe ao gestor da frota.
-                    </p>
-
+                    <p id="modal_remanejamento_aviso"></p>
                 </div>
 
                 <div class="remanejamento_rodape">
-
-                    <button type="button" id="botao_fechar_remanejamento" class="botao_fechar_remanejamento"
-                        onclick="fecharModalRemanejamento()">
-
-                        Fechar
-                    </button>
+                    <button type="button" id="botao_cancelar_remanejamento" class="botao_cancelar_remanejamento"
+                        onclick="fecharModalRemanejamento()">Cancelar</button>
+                    <button type="button" id="botao_confirmar_remanejamento" class="botao_confirmar_remanejamento"
+                        onclick="confirmarRemanejamento()">Confirmar remanejamento</button>
                 </div>
             </div>
         </div>
